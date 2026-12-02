@@ -6,27 +6,54 @@
 #include <iostream>
 #include <thread>
 
-/* Symbolic work constants. */
-constexpr char	CARRIAGE_RETURN	{'\n'};
+/* Alphanumeric Work Constants. */
+template <typename T>
+constexpr T ANGLE_BRACKETS_OPEN		{T('\x3c')};
+template <typename T>
+constexpr T ANGLE_BRACKETS_CLOSE	{T('\x3e')};
+template <typename T>
+constexpr T BRACES_OPEN			{T('\x7b')};
+template <typename T>
+constexpr T BRACES_CLOSE		{T('\x7d')};
+template <typename T>
+constexpr T BRACKETS_OPEN		{T('\x5b')};
+template <typename T>
+constexpr T BRACKETS_CLOSE		{T('\x5d')};
+template <typename T>
+constexpr T DOT				{T('\x2e')};
+template <typename T>
+constexpr T PARENTHESES_OPEN		{T('\x28')};
+template <typename T>
+constexpr T PARENTHESES_CLOSE		{T('\x29')};
 
-constexpr int	V_ONE_HUNDRED	{100};
-constexpr int	V_TWO_HUNDRED	{200};
-constexpr int	V_ONE		{1};
-constexpr int	V_TWO		{2};
-constexpr int	V_ZERO		{};
+/* Symbolic Work Constants. */
+template <typename T>
+constexpr T V_FOUR		{T(4)};
+template <typename T>
+constexpr T V_ONE		{T(1)};
+template <typename T>
+constexpr T V_ONE_HUNDRED	{T(100)};
+template <typename T>
+constexpr T V_THREE		{T(3)};
+template <typename T>
+constexpr T V_TWO		{T(2)};
+template <typename T>
+constexpr T V_TWO_HUNDRED	{T(200)};
+template <typename T>
+constexpr T V_ZERO		{};
 
 /* Function to be executed in the thread. */
-const int int_function_count(const int& int_id, const int& int_loops, const int& int_delay, const char& chr_left, const char& chr_right)
+std::size_t count(const std::size_t& id, const std::size_t& loops, const std::size_t& delay, const char& left, const char& right)
 	{
-		int int_counter {V_ZERO};
+		std::size_t counter {};
 
-		for (int int_idx {V_ZERO}; int_idx < int_loops; int_idx++)
+		for (std::size_t idx {}; idx < loops; ++idx)
 			{
-				std::cout << "#" << int_id << ":\t" << chr_left << int_counter++ << chr_right << '\x2e' << std::endl;
-				std::this_thread::sleep_for(std::chrono::milliseconds(int_delay));
+				std::cout << "# " << PARENTHESES_OPEN<char> << id << PARENTHESES_CLOSE<char> << "\t:\t" << left << counter++ << right << DOT<char> << std::endl;
+				std::this_thread::sleep_for(std::chrono::milliseconds(delay));
 			}
 
-		return int_counter;
+		return counter;
 	}
 
 //Main function.
@@ -36,15 +63,20 @@ int main()
 		std::cout << "Multithreaded testing system in C++." << std::endl;
 
 		/* Create three threads and assign them functions to execute. */
-		std::thread thread_one(int_function_count, V_ONE, V_ONE_HUNDRED, V_TWO_HUNDRED, '\x28', '\x29');
-		std::thread thread_two(int_function_count, V_TWO, V_TWO_HUNDRED, V_ONE_HUNDRED, '\x5b', '\x5d');
+		std::thread thread_one(count, V_ONE<size_t>, V_ONE_HUNDRED<size_t>, V_TWO_HUNDRED<size_t>, PARENTHESES_OPEN<char>, PARENTHESES_CLOSE<char>);
+		std::thread thread_two(count, V_TWO<size_t>, V_TWO_HUNDRED<size_t>, V_ONE_HUNDRED<size_t>, BRACKETS_OPEN<char>, BRACKETS_CLOSE<char>);
+		std::thread thread_three(count, V_THREE<size_t>, V_TWO_HUNDRED<size_t>, V_ONE_HUNDRED<size_t>, BRACES_OPEN<char>, BRACES_CLOSE<char>);
+		std::thread thread_four(count, V_FOUR<size_t>, V_ONE_HUNDRED<size_t>, V_TWO_HUNDRED<size_t>, ANGLE_BRACKETS_OPEN<char>, ANGLE_BRACKETS_CLOSE<char>);
 
 		/* Wait for both created threads to finish their execution. */
 		thread_one.join();
 		thread_two.join();
+		thread_three.join();
+		thread_four.join();
 
-		std::cout << CARRIAGE_RETURN << "Done!" << CARRIAGE_RETURN;
-		std::cout << "This program has ended." << CARRIAGE_RETURN;
+		/* Program termination messages. */
+		std::cout << std::endl << "Done!" << std::endl;
+		std::cout << "This program has ended." << std::endl;
 
-		return V_ZERO;
+		return EXIT_SUCCESS;
 	}
