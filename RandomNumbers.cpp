@@ -64,7 +64,7 @@ class RandomNumber
 				{this->counter++; this->capture();}
 			RandomNumber(const T& _random_seed) : random_counter(V_ZERO<size_t>), random_number(_random_seed), random_seed(_random_seed)
 				{this->counter++; this->random_number = this->GenerateRandom();}
-			RandomNumber(const T& _random_counter, const T& _random_seed) : random_counter(_random_counter), random_number(_random_seed), random_seed(_random_seed)
+			RandomNumber(const std::size_t& _random_counter, const T& _random_seed) : random_counter(_random_counter), random_number(_random_seed), random_seed(_random_seed)
 				{this->counter++; (*this).random_number = this->giveRandom(_random_counter, _random_seed);}
 
 			RandomNumber(const RandomNumber<T>& _random_number) : random_counter(_random_number.random_counter), random_number(_random_number.random_number), random_seed(_random_number.random_seed)
@@ -81,10 +81,10 @@ class RandomNumber
 
 			RandomNumber<T>& operator()()
 				{this->random_number = this->GenerateRandom(); return *this;}
-			RandomNumber<T>& operator()(const T& _random_counter, const T &_random_seed = V_ZERO<T>)
+			RandomNumber<T>& operator()(const std::size_t& _random_counter, const T &_random_seed = V_ZERO<T>)
 				{(*this).random_number = this->giveRandom(_random_counter, _random_seed); return *this;}
 
-			RandomNumber<T> operator[](const T& _random_counter)
+			RandomNumber<T> operator[](const std::size_t& _random_counter)
 				{return RandomNumber<T>(_random_number_instance(_random_counter, this->random_seed));}
 
 			RandomNumber<T> operator+() const
@@ -212,7 +212,7 @@ class RandomNumber
 
 			void capture()
 				{
-					std::size_t _random_counter = V_ZERO<size_t>, _random_seed = V_ZERO<T>;
+					std::size_t _random_counter {V_ZERO<size_t>}, _random_seed {V_ZERO<T>};
 
 					std::cout << std::endl << "Random Number Generator Object." << std::endl;
 					std::cout << "+ Enter a counter value: ";
@@ -342,9 +342,9 @@ class RandomNumber
 			const std::size_t& getCounter()	const		{return (*this).random_counter;}
 			const T& getNumber()		const		{return (*this).random_number;}
 
-			const T getPosition(const T& _random_counter, const T& _random_seed, const T& _random_number_to_find)
+			const T getPosition(const std::size_t& _random_counter, const T& _random_seed, const T& _random_number_to_find)
 				{
-					std::size_t _counter = V_ZERO<size_t>;
+					std::size_t _counter {V_ZERO<size_t>};
 					T _random_number = _random_seed;
 
 					std::cout << std::endl << "Searching for a random number from a seed." << std::endl;
@@ -370,11 +370,11 @@ class RandomNumber
 
 			const std::size_t& getQuantity()	const	{return this->counter;}
 
-			const T getRandom(const T &_random_counter = V_ZERO<T>, const T& _random_seed = V_ZERO<T>)
+			const T getRandom(const std::size_t &_random_counter = V_ZERO<T>, const T& _random_seed = V_ZERO<T>)
 				{
-					T _random_number = _random_seed;
+					T _random_number {_random_seed};
 
-					for (size_t _counter = V_ZERO<T>; _counter < _random_counter; _counter++)
+					for (size_t _counter {V_ZERO<T>}; _counter < _random_counter; _counter++)
 						_random_number = this->formulaRandomGenerator(_random_number);
 
 					return _random_number;
@@ -400,12 +400,12 @@ class RandomNumber
 					return (static_cast<int>(this->random_number) % static_cast<int>(_interval) + static_cast<int>(_lowest));
 				}
 
-			const T& giveRandom(const T &_random_counter = V_ZERO<T>, const T& _random_seed = V_ZERO<T>)
+			const T& giveRandom(const std::size_t &_random_counter = V_ZERO<T>, const T& _random_seed = V_ZERO<T>)
 				{
 					(*this).random_counter = V_ZERO<T>;
 					(*this).random_number = (*this).random_seed = _random_seed;
 
-					for (size_t _counter {V_ZERO<size_t>}; _counter < size_t(_random_counter); _counter++)
+					for (std::size_t _counter {V_ZERO<size_t>}; _counter < _random_counter; _counter++)
 						(*this).random_number = (*this).GenerateRandom();
 
 					return (*this).random_number;
@@ -436,12 +436,15 @@ class RandomNumber
 					(*this).random_number = (*this).GenerateRandom();
 				}
 
+			void setCounter(const std::size_t &_random_counter)
+				{(*this).random_number = this->giveRandom(_random_counter, (*this).random_seed);}
+
 			void setSeed(const T &_random_seed = V_ZERO<T>)
 				{this->random_seed = _random_seed; this->restore();}
 
 			void swap()
 				{
-					T _random_value = this->random_seed;
+					T _random_value {this->random_seed};
 					this->random_seed = this->random_number;
 					this->random_number = _random_value;
 					(*this).restore();
