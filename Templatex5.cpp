@@ -6,18 +6,19 @@
 /* Standard Work Libraries.  */
 #include <cstdint>
 #include <iostream>
-#include <type_traits>
 
-/* Defined macros. */
-#define	V_TEN		10
-#define	V_THIRTY	30
-#define	V_TWENTY_ONE	21
+/* Defined symbolic constant macros. */
+#define	V_ONE		1
+#define	V_TWO		2
+#define	V_THREE		3
+#define	V_FOUR		4
+#define	V_FIVE		5
 
 /* Symbolic Work Constants. */
 template <typename T>
-inline constexpr T V_ZERO  {T(0)};
+inline constexpr T V_ZERO	{static_cast<T>(0)};
 
-/* Variadic template that returns an average of a given number of arguments... */
+/* Variadic template that returns an 'average' of a given number of arguments... */
 template <typename... Arguments>
 requires (sizeof...(Arguments) > V_ZERO<std::size_t>) &&
 ((std::integral<Arguments> || std::floating_point<Arguments>) && ...)
@@ -34,26 +35,111 @@ constexpr auto average(Arguments... arguments) noexcept
 			return (static_cast<ResultType>(arguments) + ...) / ResultType(sizeof...(arguments));
 	}
 
+/* Definition of a concept for restricting the return type of data types in C++. */
+template<typename T> concept Arithmetic = std::integral<T> || std::floating_point<T>;
+
+/* A function that serves as a 'base' or 'exit' case to determine the 'maximum' value from a series of arguments. */
+template <Arithmetic T, Arithmetic U>
+constexpr auto maximum(T x, U y)
+	{
+		/* Validation of automatic data type inference. */
+		using CommonType = std::common_type_t<T, U>;
+		using ResultType = std::conditional_t<std::floating_point<CommonType>, CommonType, double>;
+
+		return (static_cast<ResultType>(x) > static_cast<ResultType>(y)) ? static_cast<ResultType>(x) : static_cast<ResultType>(y);
+	}
+
+/* Variadic template that returns a 'maximum' of a given number of arguments... */
+template <typename T, typename U, Arithmetic... Arguments>
+constexpr auto maximum(T x, U y, Arguments... arguments) noexcept
+	{
+		return maximum(x, maximum(y, arguments...));
+	}
+
+/* A function that serves as a 'base' or 'exit' case to determine the 'minimum' value from a series of arguments. */
+template <Arithmetic T, Arithmetic U>
+constexpr auto minimum(T x, U y)
+	{
+		/* Validation of automatic data type inference. */
+		using CommonType = std::common_type_t<T, U>;
+		using ResultType = std::conditional_t<std::floating_point<CommonType>, CommonType, double>;
+
+		return (static_cast<ResultType>(x) < static_cast<ResultType>(y)) ? static_cast<ResultType>(x) : static_cast<ResultType>(y);
+	}
+
+/* Variadic template that returns a 'minimum' of a given number of arguments... */
+template <typename T, typename U, Arithmetic... Arguments>
+constexpr auto minimum(T x, U y, Arguments... arguments) noexcept
+	{
+		return minimum(x, minimum(y, arguments...));
+	}
+
+/* Variadic template that returns a 'product' of a given number of arguments... */
+template <Arithmetic... Arguments>
+requires (sizeof...(Arguments) > V_ZERO<std::size_t>)
+constexpr auto product(Arguments... arguments) noexcept
+	{
+		/* Validation of automatic data type inference. */
+		using CommonType = std::common_type_t<Arguments...>;
+		using ResultType = std::conditional_t<std::floating_point<CommonType>, CommonType, double>;
+
+		/* Check the number of arguments provided to avoid absence of critical values. */
+		if constexpr(sizeof...(arguments) == V_ZERO<std::size_t>)
+			return V_ZERO<ResultType>;
+		else
+			return (static_cast<ResultType>(arguments) * ...);
+	}
+
+/* Variadic template that returns a 'summatory' of a given number of arguments... */
+template <Arithmetic... Arguments>
+requires (sizeof...(Arguments) > V_ZERO<std::size_t>)
+constexpr auto summatory(Arguments... arguments) noexcept
+	{
+		/* Validation of automatic data type inference. */
+		using CommonType = std::common_type_t<Arguments...>;
+		using ResultType = std::conditional_t<std::floating_point<CommonType>, CommonType, double>;
+
+		/* Check the number of arguments provided to avoid absence of critical values. */
+		if constexpr(sizeof...(arguments) == V_ZERO<std::size_t>)
+			return V_ZERO<ResultType>;
+		else
+			return (static_cast<ResultType>(arguments) + ...);
+	}
+
 //Main function.
 int main()
 	{
 		/* Preliminary Working Variables. */
-		int a = V_TEN;
-		int8_t b = V_TWENTY_ONE;
-		uint32_t c = V_THIRTY;
+		int a {V_ONE};
+		int8_t b {V_TWO};
+		int16_t c {V_THREE};
+		int32_t d {V_FOUR};
+		int64_t e {V_FIVE};
 
 		/* Validate that the type is of type 'double'. */
 		static_assert(std::same_as<decltype(average(a, b, c)), double>);
-		auto learnerResult = average(a, b, c);
+		auto learnerAverage = average(a, b, c, d, e);
+		auto learnerMaximum = maximum(a, b, c, d, e);
+		auto learnerMinimum = minimum(a, b, c, d, e);
+		auto learnerProduct = product(a, b, c, d, e);
+		auto learnerSummatory = summatory(a, b, c, d, e);
 
 		/* Output result generated. */
-		std::cout << "Calculate the average of variadic values." << std::endl;
+		std::cout << "Calculate the average and sum of variadic values." << std::endl;
 
 		std::cout << std::endl << "Output results." << std::endl;
 		std::cout << "+ Value 'a':\t(" << a << ")." << std::endl;
 		std::cout << "+ Value 'b':\t(" << +b << ")." << std::endl;
 		std::cout << "+ Value 'c':\t(" << c << ")." << std::endl;
-		std::cout << "* Result:\t{" << learnerResult << "}." << std::endl;
+		std::cout << "+ Value 'd':\t(" << d << ")." << std::endl;
+		std::cout << "+ Value 'e':\t(" << e << ")." << std::endl;
+
+		std::cout << std::endl << "Results." << std::endl;
+		std::cout << "+ Average:\t[" << learnerAverage << "]." << std::endl;
+		std::cout << "- Maximum:\t[" << learnerMaximum << "]." << std::endl;
+		std::cout << "- Minimum:\t[" << learnerMinimum << "]." << std::endl;
+		std::cout << "* Product:\t[" << learnerProduct << "]." << std::endl;
+		std::cout << "* Summatory:\t[" << learnerSummatory << "]." << std::endl;
 
 		/* Program termination messages. */
 		std::cout << std::endl << "Done!" << std::endl;
