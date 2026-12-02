@@ -13,6 +13,7 @@
 #define	V_THREE		3
 #define	V_FOUR		4
 #define	V_FIVE		5
+#define	V_SIX		6
 
 /* Symbolic Work Constants. */
 template <typename T>
@@ -36,7 +37,18 @@ constexpr auto average(Arguments... arguments) noexcept
 	}
 
 /* Definition of a concept for restricting the return type of data types in C++. */
-template<typename T> concept Arithmetic = std::integral<T> || std::floating_point<T>;
+template <typename T> concept Arithmetic = std::integral<T> || std::floating_point<T>;
+
+/* A function responsible for 'counting' the number of arguments passed at compile time. */
+template <Arithmetic... Arguments>
+requires (sizeof...(Arguments) > V_ZERO<std::size_t>)
+constexpr std::size_t count(Arguments... arguments) noexcept
+	{
+		if constexpr(sizeof...(arguments) == V_ZERO<std::size_t>)
+			return V_ZERO<std::size_t>;
+		else
+			return size_t(sizeof...(arguments));
+	}
 
 /* A function that serves as a 'base' or 'exit' case to determine the 'maximum' value from a series of arguments. */
 template <Arithmetic T, Arithmetic U>
@@ -106,6 +118,14 @@ constexpr auto summatory(Arguments... arguments) noexcept
 			return (static_cast<ResultType>(arguments) + ...);
 	}
 
+/* A function that calculates, by means of a formula, the sum of the values ​​of the arguments passed to it. */
+template <typename T>
+requires std::integral<T>
+static constexpr auto auto_sum(T x) noexcept
+	{
+		return (x * (x + V_ONE)) / V_TWO;
+	}
+
 //Main function.
 int main()
 	{
@@ -115,27 +135,37 @@ int main()
 		int16_t c {V_THREE};
 		int32_t d {V_FOUR};
 		int64_t e {V_FIVE};
+		uint32_t f {V_SIX};
 
 		/* Validate that the type is of type 'double'. */
 		static_assert(std::same_as<decltype(average(a, b, c)), double>);
-		auto learnerAverage = average(a, b, c, d, e);
-		auto learnerMaximum = maximum(a, b, c, d, e);
-		auto learnerMinimum = minimum(a, b, c, d, e);
-		auto learnerProduct = product(a, b, c, d, e);
-		auto learnerSummatory = summatory(a, b, c, d, e);
+
+		/* Declaration of common automatic variables. */
+		auto learnerAutoSum = auto_sum(f);
+		auto learnerAverage = average(a, b, c, d, e, f);
+		auto learnerCount = count(a, b, c, d, e, f);
+		auto learnerMaximum = maximum(a, b, c, d, e, f);
+		auto learnerMinimum = minimum(a, b, c, d, e, f);
+		auto learnerProduct = product(a, b, c, d, e, f);
+		auto learnerSummatory = summatory(a, b, c, d, e, f);
+
+		/* Initial header message. */
+		std::cout << "Calculate the \'average\', \'count\' & \'sum\' of variadic values." << std::endl;
 
 		/* Output result generated. */
-		std::cout << "Calculate the average and sum of variadic values." << std::endl;
+		std::cout << std::endl << "Output result values." << std::endl;
+		std::cout << "+ 'a':\t\t(" << a << ")." << std::endl;
+		std::cout << "+ 'b':\t\t(" << +b << ")." << std::endl;
+		std::cout << "+ 'c':\t\t(" << c << ")." << std::endl;
+		std::cout << "+ 'd':\t\t(" << d << ")." << std::endl;
+		std::cout << "+ 'e':\t\t(" << e << ")." << std::endl;
+		std::cout << "+ 'f':\t\t(" << f << ")." << std::endl;
 
-		std::cout << std::endl << "Output results." << std::endl;
-		std::cout << "+ Value 'a':\t(" << a << ")." << std::endl;
-		std::cout << "+ Value 'b':\t(" << +b << ")." << std::endl;
-		std::cout << "+ Value 'c':\t(" << c << ")." << std::endl;
-		std::cout << "+ Value 'd':\t(" << d << ")." << std::endl;
-		std::cout << "+ Value 'e':\t(" << e << ")." << std::endl;
-
+		/* Result messages. */
 		std::cout << std::endl << "Results." << std::endl;
+		std::cout << "> AutoSum:\t[" << learnerAutoSum << "]." << std::endl;
 		std::cout << "+ Average:\t[" << learnerAverage << "]." << std::endl;
+		std::cout << "> Count:\t[" << learnerCount << "]." << std::endl;
 		std::cout << "- Maximum:\t[" << learnerMaximum << "]." << std::endl;
 		std::cout << "- Minimum:\t[" << learnerMinimum << "]." << std::endl;
 		std::cout << "* Product:\t[" << learnerProduct << "]." << std::endl;
