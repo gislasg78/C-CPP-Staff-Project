@@ -19,6 +19,14 @@
 template <typename T>
 inline constexpr T V_ZERO	{static_cast<T>(0)};
 
+/* A function that calculates, by means of a formula, the sum of the values ​​of the arguments passed to it. */
+template <typename T>
+requires std::integral<T>
+static constexpr auto auto_sum(T x) noexcept
+	{
+		return (x * (x + V_ONE)) / V_TWO;
+	}
+
 /* Variadic template that returns an 'average' of a given number of arguments... */
 template <typename... Arguments>
 requires (sizeof...(Arguments) > V_ZERO<std::size_t>) &&
@@ -62,7 +70,7 @@ constexpr auto maximum(T x, U y)
 	}
 
 /* Variadic template that returns a 'maximum' of a given number of arguments... */
-template <typename T, typename U, Arithmetic... Arguments>
+template <Arithmetic T, Arithmetic U, Arithmetic... Arguments>
 constexpr auto maximum(T x, U y, Arguments... arguments) noexcept
 	{
 		return maximum(x, maximum(y, arguments...));
@@ -80,7 +88,7 @@ constexpr auto minimum(T x, U y)
 	}
 
 /* Variadic template that returns a 'minimum' of a given number of arguments... */
-template <typename T, typename U, Arithmetic... Arguments>
+template <Arithmetic T, Arithmetic U, Arithmetic... Arguments>
 constexpr auto minimum(T x, U y, Arguments... arguments) noexcept
 	{
 		return minimum(x, minimum(y, arguments...));
@@ -118,14 +126,6 @@ constexpr auto summatory(Arguments... arguments) noexcept
 			return (static_cast<ResultType>(arguments) + ...);
 	}
 
-/* A function that calculates, by means of a formula, the sum of the values ​​of the arguments passed to it. */
-template <typename T>
-requires std::integral<T>
-static constexpr auto auto_sum(T x) noexcept
-	{
-		return (x * (x + V_ONE)) / V_TWO;
-	}
-
 //Main function.
 int main()
 	{
@@ -141,7 +141,7 @@ int main()
 		static_assert(std::same_as<decltype(average(a, b, c)), double>);
 
 		/* Declaration of common automatic variables. */
-		auto learnerAutoSum = auto_sum(f);
+		auto learnerAuto_Sum = auto_sum(f);
 		auto learnerAverage = average(a, b, c, d, e, f);
 		auto learnerCount = count(a, b, c, d, e, f);
 		auto learnerMaximum = maximum(a, b, c, d, e, f);
@@ -163,7 +163,7 @@ int main()
 
 		/* Result messages. */
 		std::cout << std::endl << "Results." << std::endl;
-		std::cout << "> AutoSum:\t[" << learnerAutoSum << "]." << std::endl;
+		std::cout << "> AutoSum:\t[" << learnerAuto_Sum << "]." << std::endl;
 		std::cout << "+ Average:\t[" << learnerAverage << "]." << std::endl;
 		std::cout << "> Count:\t[" << learnerCount << "]." << std::endl;
 		std::cout << "- Maximum:\t[" << learnerMaximum << "]." << std::endl;
