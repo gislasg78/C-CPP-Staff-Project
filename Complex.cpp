@@ -241,5 +241,5 @@ int main()
 		std::cout << std::endl << "Done!" << std::endl;
 		std::cout << "This program has ended." << std::endl;
 
-                return EXIT_SUCCESS;
+		return EXIT_SUCCESS;
 	}
