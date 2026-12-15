@@ -85,13 +85,13 @@ class InfiniteCounter
 					std::cout << "Generator of infinite number series." << std::endl;
 
 					std::cout << "Starting value of the series: ";
-					(*this).start = InfiniteCounter<int>::enter_a_value(&this->start);
+					(*this).start = InfiniteCounter<T>::enter_a_value(&this->start);
 
 					std::cout << "Interval between each element: ";
-					(*this).step = InfiniteCounter<int>::enter_a_value(&this->step);
+					(*this).step = InfiniteCounter<T>::enter_a_value(&this->step);
 
 					std::cout << "Stopping point value: ";
-					(*this).stop = InfiniteCounter<int>::enter_a_value(&this->stop);
+					(*this).stop = InfiniteCounter<T>::enter_a_value(&this->stop);
 
 					this->value = this->start;
 				}
