@@ -23,7 +23,7 @@
 int main()
 	{
 		/* Preliminary Working Variables. */
-		char buffer[BUFSIZ];
+		char buffer[BUFSIZ] = {V_ZERO};
 		memset(buffer, V_ZERO, BUFSIZ);
 
 		/* Intermediate and auxiliary working variables. */
@@ -44,25 +44,39 @@ int main()
 
 		/* Cycle to demonstrate the delay in writing to the output buffer. */
 		printf("Output Buffer Write Test.\n");
-		printf("+ Number of values ​​to generate: ");
+		printf("* Number of values ​​to generate: ");
 
 		/* Enter the number of values ​​to generate. */
 		int_chars = V_ZERO;
 		if ((int_fields = scanf("%zu%*c%n", &quantity, &int_chars)) == V_ONE)
 			{
-				printf("+ Lower limit of the generator: ");
+				/* Validate the context of input data. */
+				printf("+ Chars:\t[%d].\n", int_chars);
+				printf("+ Fields:\t[%d].\n", int_fields);
+
+				/* Set the minimum limit for the random number generator. */
+				printf("\n* Lower limit of the generator: ");
 
 				/* Enter the 'lower limit' for the set of random values ​​to be generated. */
 				int_chars = V_ZERO;
 				if ((int_fields = scanf("%zu%*c%n", &lower_limit, &int_chars)) == V_ONE)
 					{
-						printf("+ Upper limit of the generator: ");
+						/* Validate the context of input data. */
+						printf("+ Chars:\t[%d].\n", int_chars);
+						printf("+ Fields:\t[%d].\n", int_fields);
+
+						/* Set the maximum limit for the random number generator. */
+						printf("\n* Upper limit of the generator: ");
 
 						/* Enter the 'upper limit' for the set of random values ​​to be generated. */
 						int_chars = V_ZERO;
 						if ((int_fields = scanf("%zu%*c%n", &upper_limit, &int_chars)) == V_ONE)
 							{
-								puts("");
+								/* Validate the context of input data. */
+								printf("+ Chars:\t[%d].\n", int_chars);
+								printf("+ Fields:\t[%d].\n", int_fields);
+
+								puts("");	//Automatic line break.
 
 								/* Generation of random numbers and accumulation in the output buffer stream. */
 								for (size_t idx = V_ZERO; idx < quantity; idx++)
