@@ -312,7 +312,7 @@ class Point2D
 
 							if (std::getline(std::cin >> std::ws, str_value))
 								{
-									str_value.erase(std::remove_if(str_value.begin(), str_value.end(), ::isspace), str_value.end());
+									str_value.erase(std::remove_if(str_value.begin(), str_value.end(), [](const unsigned char& c){return std::isspace(c);}), str_value.end());
 									std::stringstream(str_value) >> *ptr_value;
 
 									std::cout << "+ Characters:\t\t[" << std::cin.gcount() << "]." << std::endl;
@@ -447,7 +447,7 @@ class Point3D final : public Point2D<T>
 		static_assert(std::is_arithmetic<T>::value, "Point3D type 'T' requires an arithmetic type!");
 
 		private:
-			Point2D<T> base {};
+			Point2D<T> base;
 			T z {V_ZERO<T>};
 
 			friend std::istream &operator>> (std::istream& in, Point3D<T> &point3D)
@@ -970,7 +970,7 @@ int main()
 		/* Final program termination messages. */
 		std::cout << std::endl << "Done!" << std::endl;
 		std::cout << "This program has ended." << std::endl;
-		Point2D<int>::enter_a_pause("\nPress the ENTER key to continue...");
+		Point2D<int>::enter_a_pause("Press the ENTER key to continue...");
 
 		return EXIT_SUCCESS;
 	}
