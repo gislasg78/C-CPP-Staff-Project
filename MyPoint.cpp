@@ -33,6 +33,8 @@ void displayResults (const Point2D<T> *const &point2D);
 template <typename T>
 class Point2D
 	{
+		static_assert(std::is_arithmetic<T>::value, "Point2D type 'T' requires an arithmetic type!");
+
 		private:
 			const int id {V_ZERO<int>};
 			T x {V_ZERO<T>}, y {V_ZERO<T>};
@@ -43,7 +45,7 @@ class Point2D
 				{point2D.print(); return out;}
 
 		protected:
-			static int counter;
+			static std::size_t counter;
 
 		public:
 			Point2D() : id(V_ZERO<int>), x(V_ZERO<T>), y(V_ZERO<T>)
@@ -63,9 +65,22 @@ class Point2D
 			Point2D<T>& operator=(const T& value)
 				{(*this).x = (*this).y = value; return *this;}
 			Point2D<T>& operator=(const Point2D<T> &point2D)
-				{this->copy(point2D); return *this;}
+				{
+					if (this != &point2D)
+						this->copy(point2D);
+
+					return *this;
+				}
 			Point2D<T>& operator=(Point2D<T> &&point2D)
-				{(*this).copy(point2D); point2D.reset(); return *this;}
+				{
+					if (this != &point2D)
+						{
+							(*this).copy(point2D);
+							point2D.reset();
+						}
+
+					return *this;
+				}
 
 			Point2D<T>& operator()()
 				{
@@ -130,7 +145,7 @@ class Point2D
 				}
 			Point2D<T>& operator/=(const Point2D<T>& point2D)
 				{
-					this->x = (point2D.x) ? this->x / point2D.c : V_ZERO<T>;
+					this->x = (point2D.x) ? this->x / point2D.x : V_ZERO<T>;
 					this->y = (point2D.y) ? this->y / point2D.y : V_ZERO<T>;
 					return *this;
 				}
@@ -168,17 +183,17 @@ class Point2D
 					return *this;
 				}
 
-			const T operator!=(const Point2D<T>& point2D) const
+			bool operator!=(const Point2D<T>& point2D) const
 				{return ((this->id != point2D.id) || (this->x != point2D.x) || (this->y != point2D.y));}
-			const T operator==(const Point2D<T>& point2D) const
+			bool operator==(const Point2D<T>& point2D) const
 				{return ((this->id == point2D.id) && (this->x == point2D.x) && (this->y == point2D.y));}
-			const T operator>(const Point2D<T>& point2D) const
+			bool operator>(const Point2D<T>& point2D) const
 				{return (((*this).x > point2D.x) || ((*this).y > point2D.y));}
-			const T operator>=(const Point2D<T>& point2D) const
+			bool operator>=(const Point2D<T>& point2D) const
 				{return (((*this).x >= point2D.x) || ((*this).y >= point2D.y));}
-			const T operator<(const Point2D<T>& point2D) const
+			bool operator<(const Point2D<T>& point2D) const
 				{return (((*this).x < point2D.x) || ((*this).y < point2D.y));}
-			const T operator<=(const Point2D<T>& point2D) const
+			bool operator<=(const Point2D<T>& point2D) const
 				{return (((*this).x <= point2D.x) || ((*this).y <= point2D.y));}
 
 			const T operator>>(Point2D<T>& point2D) const
@@ -230,10 +245,20 @@ class Point2D
 				}
 
 			virtual Point2D<T>& copy(const Point2D<T> &point2D)
-				{this->x = point2D.x; this->y = point2D.y; return *this;}
+				{
+					if (this != &point2D)
+						{
+							this->x = point2D.x;
+							this->y = point2D.y;
+						}
+
+					return *this;
+				}
 
 			static const T &enter_a_data(T *const& ptr_data)
 				{
+					static T t_storage {};
+
 					if (ptr_data)
 						{
 							if (std::cin >> *ptr_data)
@@ -265,7 +290,7 @@ class Point2D
 					std::cin.clear();
 					std::cin.ignore(std::numeric_limits<std::streamsize>::max(), CARRIAGE_RETURN<char>);
 
-					return (ptr_data) ? *ptr_data : V_ZERO<T>;
+					return (ptr_data) ? *ptr_data : t_storage;
 				};
 
 			static void enter_a_pause(const std::string& str_Message)
@@ -279,6 +304,8 @@ class Point2D
 
 			static const T& enter_a_value(T *const &ptr_value)
 				{
+					static T t_storage {};
+
 					if (ptr_value)
 						{
 							std::string str_value {std::string()};
@@ -317,34 +344,42 @@ class Point2D
 							throw std::runtime_error("The memory location must be valid and not a null pointer.");
 						}
 
-					return (ptr_value) ? *ptr_value : V_ZERO<T>;
+					return (ptr_value) ? *ptr_value : t_storage;
 				}
 
 			virtual void explore()
 				{std::cout << *this << std::endl; std::cin >> *this; std::cout << *this << std::endl;}
 
-			const int& getCounter()	const	{return (*this).counter;}
-			const int& getId()	const	{return this->id;}
+			const std::size_t& getCounter()	const	{return (*this).counter;}
+			const int& getId()		const	{return this->id;}
 
 			template <typename U = T>
 			typename std::enable_if<std::is_floating_point<T>::value, U>::type
-			getValue()		const	{return ((this->y) ? (static_cast<U>((*this).x) / static_cast<U>((*this).y)) : V_ZERO<T>);}
+			getValue()			const	{return ((this->y) ? (static_cast<U>((*this).x) / static_cast<U>((*this).y)) : V_ZERO<T>);}
 
 			template <typename U = T>
 			typename std::enable_if<std::is_integral<T>::value, U>::type
-			getValue()		const	{return this->id;}
+			getValue()			const	{return this->id;}
 
-			const T& getX()		const	{return this->x;}
-			const T& getY()		const	{return this->y;}
+			const T& getX()			const	{return this->x;}
+			const T& getY()			const	{return this->y;}
 
-			T& getX()			{return (*this).x;}
-			T& getY()			{return (*this).y;}
+			T& getX()				{return (*this).x;}
+			T& getY()				{return (*this).y;}
 
 			virtual bool isitme(Point2D<T>& point2D) const
 				{return (this == &point2D);}
 
 			virtual Point2D<T>& move(Point2D<T> &&point2D)
-				{this->copy(point2D); point2D.reset(); return *this;}
+				{
+					if (this != &point2D)
+						{
+							this->copy(point2D);
+							point2D.reset();
+						}
+
+					return *this;
+				}
 
 			virtual void print() const
 				{
@@ -403,12 +438,14 @@ class Point2D
 
 /* Initialization of the static accounting variable of the 'Point2D' class. */
 template <typename T>
-int Point2D<T>::counter = V_ZERO<int>;
+std::size_t Point2D<T>::counter = V_ZERO<size_t>;
 
 /* Derived class of the 'Point2D' type thru 'Point3D' class. */
 template <typename T>
 class Point3D final : public Point2D<T>
 	{
+		static_assert(std::is_arithmetic<T>::value, "Point3D type 'T' requires an arithmetic type!");
+
 		private:
 			Point2D<T> base {};
 			T z {V_ZERO<T>};
@@ -445,9 +482,22 @@ class Point3D final : public Point2D<T>
 			Point3D<T>& operator=(const T& value)
 				{(*this).getX() = (*this).getY() = (*this).z = value; return *this;}
 			Point3D<T>& operator=(const Point3D<T> &point3D)
-				{this->copy(point3D); return *this;}
+				{
+					if (this != &point3D)
+						this->copy(point3D);
+
+					return *this;
+				}
 			Point3D<T>& operator=(Point3D<T> &&point3D)
-				{(*this).copy(point3D); point3D.reset(); return *this;}
+				{
+					if (this != &point3D)
+						{
+							(*this).copy(point3D);
+							point3D.reset();
+						}
+
+					return *this;
+				}
 
 			Point3D<T>& operator()()
 				{
@@ -558,17 +608,17 @@ class Point3D final : public Point2D<T>
 					return *this;
 				}
 
-			const T operator!=(const Point3D<T>& point3D) const
+			bool operator!=(const Point3D<T>& point3D) const
 				{return ((this->getId() != point3D.getId()) || (this->getX() != point3D.getX()) || (this->getY() != point3D.getY()) || (this->z != point3D.z));}
-			const T operator==(const Point3D<T>& point3D) const
+			bool operator==(const Point3D<T>& point3D) const
 				{return ((this->getId() == point3D.getId()) && (this->getX() == point3D.getX()) && (this->getY() == point3D.getY()) && (this->z != point3D.z));}
-			const T operator>(const Point3D<T>& point3D) const
+			bool operator>(const Point3D<T>& point3D) const
 				{return ((*this).z > point3D.z);}
-			const T operator>=(const Point3D<T>& point3D) const
+			bool operator>=(const Point3D<T>& point3D) const
 				{return ((*this).z >= point3D.z);}
-			const T operator<(const Point3D<T>& point3D) const
+			bool operator<(const Point3D<T>& point3D) const
 				{return ((*this).z < point3D.z);}
-			const T operator<=(const Point3D<T>& point3D) const
+			bool operator<=(const Point3D<T>& point3D) const
 				{return ((*this).z <= point3D.z);}
 
 			const T operator>>(Point3D<T>& point3D) const
@@ -619,9 +669,26 @@ class Point3D final : public Point2D<T>
 				}
 
 			virtual Point3D<T>& copy(const Point3D<T> &point3D)
-				{this->setX(point3D.getX()); this->setY(point3D.getY()); this->z = point3D.z; return *this;}
+				{
+					if (this != &point3D)
+						{
+							this->setX(point3D.getX());
+							this->setY(point3D.getY());
+							this->z = point3D.z;
+						}
+
+					return *this;
+				}
 			virtual Point3D<T>& copy(const Point2D<T> &point2D)
-				{(*this).setX(point2D.getX()); (*this).setY(point2D.getY()); return *this;}
+				{
+					if (this != &point2D)
+						{
+							(*this).setX(point2D.getX());
+							(*this).setY(point2D.getY());
+						}
+
+					return *this;
+				}
 
 			virtual void explore()
 				{std::cout << *this << std::endl; std::cin >> *this; std::cout << *this << std::endl;}
@@ -643,9 +710,25 @@ class Point3D final : public Point2D<T>
 				{return (this == &point3D);}
 
 			Point3D<T>& move(Point3D<T> &&point3D)
-				{this->counter--; this->copy(point3D); point3D.reset(); return *this;}
+				{
+					if (this != &point3D)
+						{
+							this->copy(point3D);
+							point3D.reset();
+						}
+
+					return *this;
+				}
 			Point3D<T>& move(Point2D<T> &&point2D) override
-				{this->counter--; (*this).copy(point2D); point2D.reset(); return *this;}
+				{
+					if (this != &point2D)
+						{
+							(*this).copy(point2D);
+							point2D.reset();
+						}
+
+					return *this;
+				}
 
 			void print() const override
 				{
@@ -707,13 +790,13 @@ void displayResults (const Point2D<U> *const &point2D)
 int main()
 	{
 		/* Preliminary working variables. */
-		int quantity {V_ZERO<int>};
+		std::size_t quantity {V_ZERO<size_t>};
 		Point2D<int>::value_type x = {V_ZERO<int>}, y = {V_ZERO<int>}, z(V_ZERO<int>);
 
 		/* Initial header messages. */
 		std::cout << "Creating 'Point2D' objects on an array." << std::endl;
 		std::cout << "How many 'Point2D' do you want to create? : ";
-		try {quantity = Point2D<int>::enter_a_data(&quantity);}
+		try {quantity = Point2D<std::size_t>::enter_a_data(&quantity);}
 		catch (const std::exception& e)
 		{std::cout << "Exception: [" << e.what() << "]." << std::endl;}
 
@@ -721,9 +804,9 @@ int main()
 		Point2D<int> **array_Point2D = new Point2D<int>* [quantity];
 
 		/* Each object of type 'Point2D' is created and stored in an array of pointers of the same type. */
-		for (int idx {V_ZERO<int>}; idx < quantity; idx++)
+		for (std::size_t idx {V_ZERO<size_t>}; idx < quantity; idx++)
 			{
-				std::cout << std::endl << "'Point2D' #: [" << idx + V_ONE<int> << "] of: [" << quantity << "]." << std::endl;
+				std::cout << std::endl << "'Point2D' #: [" << idx + V_ONE<size_t> << "] of: [" << quantity << "]." << std::endl;
 
 				std::cout << "+ x = ";
 				try {x = Point2D<int>::enter_a_value(&x);}
@@ -740,7 +823,7 @@ int main()
 				catch (const std::exception& e)
 				{std::cout << "Exception: [" << e.what() << "]." << std::endl;}
 
-				array_Point2D[idx] = new Point3D<int>(idx + V_ONE<int>, x, y, z);
+				array_Point2D[idx] = new Point3D<int>(static_cast<int>(idx) + V_ONE<int>, x, y, z);
 
 				std::cout << std::endl << "'Point3D' object created and assigned of 'Point2D' type." << std::endl;
 				std::cout << "+ ID Value:\t[" << static_cast<int>(*array_Point2D[idx]) << "]." << std::endl;
@@ -772,18 +855,18 @@ int main()
 			}
 
 		/* An internal method of the 'Point2D' object is used to display the assigned values. */
-		for (int idx {V_ZERO<int>}; idx < quantity; idx++)
+		for (std::size_t idx {V_ZERO<size_t>}; idx < quantity; idx++)
 			{
-				std::cout << std::endl << "'Point2D' #: [" << idx + V_ONE<int> << "] of: [" << quantity << "]." << std::endl;
+				std::cout << std::endl << "'Point2D' #: [" << idx + V_ONE<size_t> << "] of: [" << quantity << "]." << std::endl;
 				array_Point2D[idx]->print();
 				Point2D<int>::enter_a_pause("\nPress the ENTER key to continue...");
 			}
 
 		/* New values ​​are reassigned and captured to created objects of type 'Point2D' */
 		std::cout << std::endl;
-		for (int idx {V_ZERO<int>}; idx < quantity; idx++)
+		for (std::size_t idx {V_ZERO<size_t>}; idx < quantity; idx++)
 			{
-				std::cout << std::endl << "'Point2D' #: [" << idx + V_ONE<int> << "] of: [" << quantity << "]." << std::endl;
+				std::cout << std::endl << "'Point2D' #: [" << idx + V_ONE<size_t> << "] of: [" << quantity << "]." << std::endl;
 				std::cin >> *(*(array_Point2D + idx));
 				std::cout << *array_Point2D[idx];
 				Point2D<int>::enter_a_pause("\nPress the ENTER key to continue...");
@@ -791,10 +874,10 @@ int main()
 
 		/* Using the overloaded increment and decrement operators in the 'Point2D' class. */
 		std::cout << std::endl << "Increment and decrement the values ​​of the 'Point2D' class." << std::endl;
-		for (int idx {V_ZERO<int>}; idx < quantity; idx++)
+		for (std::size_t idx {V_ZERO<size_t>}; idx < quantity; idx++)
 			{
 				/* Display header. */
-				std::cout << std::endl << "'Point2D' #: [" << idx + V_ONE<int> << "] of: [" << quantity << "]." << std::endl;
+				std::cout << std::endl << "'Point2D' #: [" << idx + V_ONE<size_t> << "] of: [" << quantity << "]." << std::endl;
 				array_Point2D[idx]->print();
 				Point2D<int>::enter_a_pause("\nPress the ENTER key to continue...");
 
@@ -868,9 +951,9 @@ int main()
 
 		/* All dynamically created instances of objects of type 'Point2D' are purged. */
 		std::cout << std::endl << "Clearing 'Point2D' objects..." << std::endl;
-		for (int idx {V_ZERO<int>}; idx < quantity; idx++)
+		for (std::size_t idx {V_ZERO<size_t>}; idx < quantity; idx++)
 			{
-				std::cout << "Deleting object 'Point2D' #: [" << idx + V_ONE<int> << "] of: [" << quantity << "]." << std::endl;
+				std::cout << "Deleting object 'Point2D' #: [" << idx + V_ONE<size_t> << "] of: [" << quantity << "]." << std::endl;
 
 				delete *(array_Point2D + idx);
 				array_Point2D[idx] = nullptr;
@@ -885,8 +968,9 @@ int main()
 		Point2D<int>::enter_a_pause("\nPress the ENTER key to continue...");
 
 		/* Final program termination messages. */
-		std::cout << CARRIAGE_RETURN<char> << "Done!" << CARRIAGE_RETURN<char>;
-		std::cout << "This program has ended." << CARRIAGE_RETURN<char>;
+		std::cout << std::endl << "Done!" << std::endl;
+		std::cout << "This program has ended." << std::endl;
+		Point2D<int>::enter_a_pause("\nPress the ENTER key to continue...");
 
 		return EXIT_SUCCESS;
 	}
