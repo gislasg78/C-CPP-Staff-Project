@@ -85,7 +85,7 @@ int main()
 												fprintf(stderr, "+ Error:\t[%d].\n", errno);
 												fprintf(stderr, "+ Description:\t[%s].\n", strerror(errno));
 												fprintf(stderr, "+ File:\t\t[%s].\n", new_name);
-												perror("File renaming error! ");
+												perror("File deleting error! ");
 											}
 										else
 											{
