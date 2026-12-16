@@ -12,7 +12,7 @@
 
 /* Symbolic character constants. */
 template <typename T>
-constexpr T LINE_FEED		{static_cast<T>('\n')};
+constexpr T CARRIAGE_RETURN			{static_cast<T>('\n')};
 
 /* Generation coefficients for the random number generator function.  */
 static constexpr std::uint32_t INCREMENTER	{13839};
@@ -44,6 +44,8 @@ class RandomNumber;
 template <typename T>
 class RandomNumber
 	{
+		static_assert(std::is_arithmetic<T>::value, "RandomNumber type 'T' requires an arithmetic type!");
+
 		private:
 			std::size_t random_counter {V_ZERO<size_t>};
 			T random_number {V_ZERO<T>};
@@ -75,9 +77,22 @@ class RandomNumber
 			RandomNumber<T>& operator=(const T& _random_seed)
 				{(*this).random_seed = _random_seed; (*this).restore(); return *this;}
 			RandomNumber<T>& operator=(const RandomNumber<T> &_random_number)
-				{this->copy(_random_number); return *this;}
+				{
+					if (this != &_random_number)
+						this->copy(_random_number);
+
+					return *this;
+				}
 			RandomNumber<T>& operator=(RandomNumber<T>&& _random_number)
-				{this->copy(_random_number); _random_number.reset(); return *this;}
+				{
+					if (this != &_random_number)
+						{
+							this->copy(_random_number);
+							_random_number.reset();
+						}
+
+					return *this;
+				}
 
 			RandomNumber<T>& operator()()
 				{this->random_number = this->GenerateRandom(); return *this;}
@@ -244,6 +259,8 @@ class RandomNumber
 
 			static const T &enter_a_data(T *const& ptr_data)
 				{
+					static T t_storage {};
+
 					if (ptr_data)
 						{
 							if (std::cin >> *ptr_data)
@@ -260,7 +277,7 @@ class RandomNumber
 									if (std::cin.fail())
 										{
 											std::cin.clear();
-											std::cin.ignore(std::numeric_limits<std::streamsize>::max(), LINE_FEED<char>);
+											std::cin.ignore(std::numeric_limits<std::streamsize>::max(), CARRIAGE_RETURN<char>);
 										}
 
 									throw std::invalid_argument("Invalid captured value!");
@@ -273,9 +290,9 @@ class RandomNumber
 						}
 
 					std::cin.clear();
-					std::cin.ignore(std::numeric_limits<std::streamsize>::max(), LINE_FEED<char>);
+					std::cin.ignore(std::numeric_limits<std::streamsize>::max(), CARRIAGE_RETURN<char>);
 
-					return (ptr_data) ? *ptr_data : V_ZERO<T>;
+					return (ptr_data) ? *ptr_data : t_storage;
 				}
 
 			static void enter_a_pause(const std::string& str_Message)
@@ -284,11 +301,13 @@ class RandomNumber
 					std::cin.clear();
 					std::cin.get();
 					std::cin.clear();
-					std::cin.ignore(std::numeric_limits<std::streamsize>::max(), LINE_FEED<char>);
+					std::cin.ignore(std::numeric_limits<std::streamsize>::max(), CARRIAGE_RETURN<char>);
 				}
 
 			static const T& enter_a_value(T *const &ptr_value)
 				{
+					static T t_storage {};
+
 					if (ptr_value)
 						{
 							std::string str_value {std::string()};
@@ -315,7 +334,7 @@ class RandomNumber
 									while (std::cin.get(c)) {}
 
 									std::cin.clear();
-									std::cin.ignore(std::numeric_limits<std::streamsize>::max(), LINE_FEED<char>);
+									std::cin.ignore(std::numeric_limits<std::streamsize>::max(), CARRIAGE_RETURN<char>);
 
 									std::cerr << "> Throwing overflow exception..." << std::endl << std::endl;
 									throw std::overflow_error("The information coming from the keyboard input is overloaded.");
@@ -327,7 +346,7 @@ class RandomNumber
 							throw std::runtime_error("The memory location must be valid and not a null pointer.");
 						}
 
-					return (ptr_value) ? *ptr_value : V_ZERO<T>;
+					return (ptr_value) ? *ptr_value : t_storage;
 			}
 
 			void explore()
@@ -483,7 +502,7 @@ int main()
 		RandomNumber<double>** array_Random_Number = new RandomNumber<double>* [quantity];
 
 		/* Critical assignment to each of the elements of the array of random number objects. */
-		for (size_t idx = V_ZERO<size_t>; idx < quantity; idx++)
+		for (std::size_t idx = V_ZERO<size_t>; idx < quantity; idx++)
 			{
 				std::set<double> ticket;	//Ordered sets of integers.
 				std::cout << std::endl << "'Random Number Object' #: [" << idx + V_ONE<size_t> << "] of: [" << quantity << "]." << std::endl;
@@ -518,7 +537,7 @@ int main()
 				std::cout << "List of generated random numbers." << std::endl;
 
 				/* Activate the generator for each call to its function object. */
-				for (size_t jdx = V_ZERO<size_t>; jdx < numbers; jdx++)
+				for (std::size_t jdx = V_ZERO<size_t>; jdx < numbers; jdx++)
 					{
 						ticket.insert((*array_Random_Number[idx]).getWithin(minimum, maximum));
 
@@ -538,7 +557,7 @@ int main()
 		/* All dynamically created instances of objects of type 'RandomNumber' are purged. */
 		counter = V_ZERO<size_t>;
 		std::cout << std::endl << "Clearing 'RandomNumber' objects..." << std::endl;
-		for (size_t idx = V_ZERO<size_t>; idx < quantity; idx++)
+		for (std::size_t idx = V_ZERO<size_t>; idx < quantity; idx++)
 			{
 				std::cout << "Deleting object 'RandomNumber' #: [" << (counter++) + V_ONE<size_t> << "] of: [" << quantity << "]." << std::endl;
 				delete *(array_Random_Number + idx);
