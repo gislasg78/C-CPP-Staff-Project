@@ -37,6 +37,10 @@ int main()
 		chars = V_ZERO;
 		if ((fields = scanf("%[^\n]%*c%n", old_name, &chars)) == V_ONE)
 			{
+				/* Display data entry validation. */
+				printf("+ Chars:\t[%d].\n", chars);
+				printf("+ Fields:\t[%d].\n", fields);
+
 				/* Concatenate a character string with another string. */
 				strcat(old_name, t_template);
 
@@ -51,6 +55,7 @@ int main()
 					}
 				else
 					{
+						/* Creation successful. */
 						printf("\nFile: [%s] created!\n", old_name);
 
 						/* Rename a temporary file. */
@@ -60,9 +65,14 @@ int main()
 						chars = V_ZERO;
 						if ((fields = scanf("%[^\n]%*c%n", new_name, &chars)) == V_ONE)
 							{
+								/* Display data entry validation. */
+								printf("+ Chars:\t[%d].\n", chars);
+								printf("+ Fields:\t[%d].\n", fields);
+
 								/* Rename it! */
 								printf("\nRenaming file: [%s] to: [%s].\n", old_name, new_name);
 
+								/* Verify whether the renaming is successful. */
 								if(((result = rename(old_name, new_name)) == V_MINUS_ONE))
 									{
 										fputs("\nFile Error!\n", stderr);
@@ -73,6 +83,7 @@ int main()
 									}
 								else
 									{
+										/* File name changed successfully. */
 										printf("\nFile: [%s] renamed to: [%s]!\n", old_name, new_name);
 
 										/* Delete a temporary file. */
