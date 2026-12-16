@@ -1,6 +1,5 @@
-/* This program calculates the area and perimeter of an instantiated class
-   called 'Circle' and this is used to calculate another instantiable class
-   called 'Cylinder'. */
+/* This program calculates the area and perimeter of an instantiated class called 'Circle'
+   and this is used to calculate another instantiable class called 'Cylinder'. */
 
 /* Classes and uniform initialization. */
 #include <algorithm>
@@ -38,6 +37,8 @@ void displayResults (const Circle<T> *const &circle);
 template <typename T>
 class Circle
 	{
+		static_assert(std::is_arithmetic<T>::value, "Circle type 'T' requires an arithmetic type!");
+
 		private:
 			const int id {V_ZERO<int>};
 			const double PI {V_PI<double>};
@@ -49,7 +50,7 @@ class Circle
 				{circle.print(); return out;}
 
 		protected:
-			static int counter;
+			static std::size_t counter;
 
 		public:
 			Circle() : id(V_ZERO<int>), radius(V_ZERO<T>)
@@ -67,9 +68,22 @@ class Circle
 			Circle<T>& operator=(const T& _radius)
 				{this->radius = _radius; return *this;}
 			Circle<T>& operator=(const Circle<T>& circle)
-				{(*this).copy(circle); return *this;}
+				{
+					if (this != &circle)
+						(*this).copy(circle);
+
+					return *this;
+				}
 			Circle<T>& operator=(Circle<T>&& circle)
-				{this->copy(circle); circle.reset(); return *this;}
+				{
+					if (this != &circle)
+						{
+							this->copy(circle);
+							circle.reset();
+						}
+
+					return *this;
+				}
 
 			Circle<T>& operator()()
 				{
@@ -160,17 +174,17 @@ class Circle
 					return *this;
 				}
 
-			const T operator!=(const Circle<T>& circle) const
+			bool operator!=(const Circle<T>& circle) const
 				{return ((this->id != circle.id) || (this->PI != circle.PI) || (this->radius != circle.radius));}
-			const T operator==(const Circle<T>& circle) const
+			bool operator==(const Circle<T>& circle) const
 				{return ((this->id == circle.id) && (this->PI == circle.PI) && (this->radius == circle.radius));}
-			const T operator>(const Circle<T>& circle) const
+			bool operator>(const Circle<T>& circle) const
 				{return ((*this).radius > circle.radius);}
-			const T operator>=(const Circle<T>& circle) const
+			bool operator>=(const Circle<T>& circle) const
 				{return ((*this).radius >= circle.radius);}
-			const T operator<(const Circle<T>& circle) const
+			bool operator<(const Circle<T>& circle) const
 				{return ((*this).radius < circle.radius);}
-			const T operator<=(const Circle<T>& circle) const
+			bool operator<=(const Circle<T>& circle) const
 				{return ((*this).radius <= circle.radius);}
 
 			const T operator>>(Circle<T>& circle) const
@@ -215,10 +229,17 @@ class Circle
 				}
 
 			virtual Circle<T>& copy(const Circle<T>& circle)
-				{(*this).radius = circle.radius; return *this;}
+				{
+					if (this != &circle)
+						(*this).radius = circle.radius;
+
+					return *this;
+				}
 
 			static const T &enter_a_data(T *const& ptr_data)
 				{
+					static T t_storage {};
+
 					if (ptr_data)
 						{
 							if (std::cin >> *ptr_data)
@@ -250,7 +271,7 @@ class Circle
 					std::cin.clear();
 					std::cin.ignore(std::numeric_limits<std::streamsize>::max(), CARRIAGE_RETURN<char>);
 
-					return (ptr_data) ? *ptr_data : V_ZERO<T>;
+					return (ptr_data) ? *ptr_data : t_storage;
 				}
 
 			static void enter_a_pause(const std::string& str_Message)
@@ -264,13 +285,15 @@ class Circle
 
 			static const T& enter_a_value(T *const &ptr_value)
 				{
+					static T t_storage {};
+
 					if (ptr_value)
 						{
 							std::string str_value {std::string()};
 
 							if (std::getline(std::cin >> std::ws, str_value))
 								{
-									str_value.erase(std::remove_if(str_value.begin(), str_value.end(), ::isspace), str_value.end());
+									str_value.erase(std::remove_if(str_value.begin(), str_value.end(), [](const unsigned char& c){return std::isspace(c);}), str_value.end());
 									std::stringstream(str_value) >> *ptr_value;
 
 									std::cout << "+ Characters:\t\t[" << std::cin.gcount() << "]." << std::endl;
@@ -302,7 +325,7 @@ class Circle
 							throw std::runtime_error("The memory location must be valid and not a null pointer.");
 						}
 
-					return (ptr_value) ? *ptr_value : V_ZERO<T>;
+					return (ptr_value) ? *ptr_value : t_storage;
 			}
 
 			virtual void explore()
@@ -311,7 +334,7 @@ class Circle
 			const T getArea()		const	{return static_cast<T>(PI * this->radius * (*this).radius);}
 			const T getPerimeter()		const	{return static_cast<T>(V_TWO<T> * PI * (*this).radius);}
 
-			const int& getCounter()		const	{return (*this).counter;}
+			const std::size_t& getCounter()	const	{return (*this).counter;}
 			const T	getDiameter()		const	{return (this->radius * V_TWO<T>);}
 			const int &getId()		const	{return this->id;}
 			const double& getPI()		const	{return this->PI;}
@@ -331,7 +354,15 @@ class Circle
 				{return (this == &circle);};
 
 			virtual Circle<T>& move(Circle<T>&& circle)
-				{this->copy(circle); circle.reset(); return *this;}
+				{
+					if (this != &circle)
+						{
+							this->copy(circle);
+							circle.reset();
+						}
+
+					return *this;
+				}
 
 			virtual void print() const
 				{
@@ -394,12 +425,14 @@ class Circle
 
 /* Initialization of the static accounting variable of the 'Circle' class. */
 template <typename T>
-int Circle<T>::counter = V_ZERO<int>;
+std::size_t Circle<T>::counter = V_ZERO<std::size_t>;
 
 /* Circle Class. Base Class. Cylinder Class. Derived Class.*/
 template <typename T>
 class Cylinder final : public Circle<T>
 	{
+		static_assert(std::is_arithmetic<T>::value, "Cylinder type 'T' requires an arithmetic type!");
+
 		private:
 			Circle<T> base;
 			T height {V_ZERO<T>};
@@ -434,9 +467,22 @@ class Cylinder final : public Circle<T>
 			Cylinder<T>& operator=(const T& _height)
 				{(*this).height = _height; return *this;}
 			Cylinder<T>& operator=(const Cylinder<T>& cylinder)
-				{this->copy(cylinder); return *this;}
+				{
+					if (this != &cylinder)
+						this->copy(cylinder);
+
+					return *this;
+				}
 			Cylinder<T>& operator=(Cylinder<T>&& cylinder)
-				{(*this).copy(cylinder); cylinder.reset(); return *this;}
+				{
+					if (this != &cylinder)
+						{
+							(*this).copy(cylinder);
+							cylinder.reset();
+						}
+
+					return *this;
+				}
 
 			Cylinder<T>& operator()()
 				{
@@ -539,17 +585,17 @@ class Cylinder final : public Circle<T>
 					return *this;
 				}
 
-			const T operator!=(const Cylinder<T>& cylinder) const
+			bool operator!=(const Cylinder<T>& cylinder) const
 				{return ((this->getId() != cylinder.getId()) || (this->getPI() != cylinder.getPI()) || (this->getRadius() != cylinder.getRadius()) || (this->height != cylinder.height));}
-			const T operator==(const Cylinder<T>& cylinder) const
+			bool operator==(const Cylinder<T>& cylinder) const
 				{return ((this->getId() == cylinder.getId()) && (this->getPI() == cylinder.getPI()) || (this->getRadius() == cylinder.getRadius()) && (this->height == cylinder.height));}
-			const T operator>(const Cylinder<T>& cylinder) const
+			bool operator>(const Cylinder<T>& cylinder) const
 				{return ((*this).height > cylinder.height);}
-			const T operator>=(const Cylinder<T>& cylinder) const
+			bool operator>=(const Cylinder<T>& cylinder) const
 				{return ((*this).height >= cylinder.height);}
-			const T operator<(const Cylinder<T>& cylinder) const
+			bool operator<(const Cylinder<T>& cylinder) const
 				{return ((*this).height < cylinder.height);}
-			const T operator<=(const Cylinder<T>& cylinder) const
+			bool operator<=(const Cylinder<T>& cylinder) const
 				{return ((*this).height <= cylinder.height);}
 
 			const T operator>>(Cylinder<T>& cylinder) const
@@ -598,9 +644,21 @@ class Cylinder final : public Circle<T>
 				}
 
 			Cylinder<T>& copy(const Cylinder<T>& cylinder)
-				{(*this).height = cylinder.height; Circle<T>::setRadius(cylinder.getRadius()); return *this;}
+				{
+					if (this != &cylinder)
+						{
+							(*this).height = cylinder.height;
+							Circle<T>::setRadius(cylinder.getRadius());
+						}
+
+					return *this;
+				}
 			Cylinder<T>& copy(const Circle<T>& circle) override
-				{this->getRadius() = circle.getRadius(); return *this;}
+				{	if (this != &circle)
+						this->getRadius() = circle.getRadius();
+
+					return *this;
+				}
 
 			const T& getHeight() const		{return (*this).height;}
 			T& getHeight()				{return this->height;}
@@ -624,9 +682,25 @@ class Cylinder final : public Circle<T>
 				{return (this == &circle);};
 
 			Cylinder<T>& move(Cylinder<T>&& cylinder)
-				{this->copy(cylinder); cylinder.reset(); return *this;}
+				{
+					if (this != &cylinder)
+						{
+							this->copy(cylinder);
+							cylinder.reset();
+						}
+
+					return *this;
+				}
 			Cylinder<T>& move(Circle<T>&& circle) override
-				{(*this).copy(circle); circle.reset(); return *this;}
+				{
+					if (this != &circle)
+						{
+							(*this).copy(circle);
+							circle.reset();
+						}
+
+					return *this;
+				}
 
 			void print() const override
 				{
@@ -697,21 +771,21 @@ void displayResults (const Circle<U> *const &circle)
 int main ()
 	{
 		/* Preliminary working variables. */
-		int quantity {V_ZERO<int>};
+		std::size_t quantity {V_ZERO<size_t>};
 		Circle<double>::value_type height = {V_ZERO<double>}, radius(V_ZERO<double>);
 
 		/* Initial header messages. */
 		std::cout << "Creating 'Circle' objects on an array." << std::endl;
 		std::cout << "How many 'Circle' do you want to create? : ";
-		quantity = Circle<int>::enter_a_value(&quantity);
+		quantity = Circle<size_t>::enter_a_value(&quantity);
 
 		/* The dynamic array of pointers to objects of type 'Circle' is created. */
 		Circle<double> **array_Circle = new Circle<double>* [quantity];
 
 		/* Each object of type 'Circle' is created and stored in an array of pointers of the same type. */
-		for (int idx {V_ZERO<int>}; idx < quantity; idx++)
+		for (std::size_t idx {V_ZERO<std::size_t>}; idx < quantity; idx++)
 			{
-				std::cout << std::endl << "'Cylinder' #: [" << idx + V_ONE<int> << "] of: [" << quantity << "]." << std::endl;
+				std::cout << std::endl << "'Cylinder' #: [" << idx + V_ONE<std::size_t> << "] of: [" << quantity << "]." << std::endl;
 
 				std::cout << "Radius = ";
 				try {radius = Circle<double>::enter_a_value(&radius);}
@@ -723,7 +797,7 @@ int main ()
 				catch (const std::exception& e)
 				{std::cout << "Exception: [" << e.what() << "]." << std::endl;}
 
-				array_Circle[idx] = new Cylinder<double>(idx + V_ONE<int>, height, radius);
+				array_Circle[idx] = new Cylinder<double>(static_cast<int>(idx) + V_ONE<int>, height, radius);
 
 				std::cout << std::endl << "'Cylinder' object created and assigned of 'Circle' type." << std::endl;
 				std::cout << "+ Radius:\t[" << static_cast<double>(*array_Circle[idx]) << "]." << std::endl;
@@ -756,19 +830,19 @@ int main ()
 
 		/* An internal method of the 'Circle' object is used to display the assigned values. */
 		std::cout << std::endl << "Enlarged printout of information for a 'Circle' class." << std::endl;
-		for (int idx {V_ZERO<int>}; idx < quantity; idx++)
+		for (std::size_t idx {V_ZERO<std::size_t>}; idx < quantity; idx++)
 			{
-				std::cout << std::endl << "'Circle' #: [" << idx + V_ONE<int> << "] of: [" << quantity << "]." << std::endl;
+				std::cout << std::endl << "'Circle' #: [" << idx + V_ONE<size_t> << "] of: [" << quantity << "]." << std::endl;
 				array_Circle[idx]->print();
 				Circle<double>::enter_a_pause("\nPress the ENTER key to continue...");
 			}
 
 		/* New values ​​are reassigned and captured to created objects of type 'Point2D' */
 		std::cout << std::endl << "Capturing and modifying new values ​​to a 'Circle' class." << std::endl;
-		for (int idx {V_ZERO<int>}; idx < quantity; idx++)
+		for (std::size_t idx {V_ZERO<std::size_t>}; idx < quantity; idx++)
 			{
 				std::cout << std::endl << "Recapturing the information of a 'Circle' class." << std::endl;
-				std::cout << std::endl << "'Circle' #: [" << idx + V_ONE<int> << "] of: [" << quantity << "]." << std::endl;
+				std::cout << std::endl << "'Circle' #: [" << idx + V_ONE<size_t> << "] of: [" << quantity << "]." << std::endl;
 				std::cin >> *(*(array_Circle + idx));
 				std::cout << *array_Circle[idx];
 				Circle<double>::enter_a_pause("\nPress the ENTER key to continue...");
@@ -776,10 +850,10 @@ int main ()
 
 		/* Using the overloaded increment and decrement operators in the 'Circle' class. */
 		std::cout << std::endl << "Increment and decrement the values ​​of the 'Circle' class." << std::endl;
-		for (int idx {V_ZERO<int>}; idx < quantity; idx++)
+		for (std::size_t idx {V_ZERO<std::size_t>}; idx < quantity; idx++)
 			{
 				/* Different nomenclatures with pointer notation and array notation. */
-				std::cout << std::endl << "'Circle' #: [" << idx + V_ONE<int> << "] of: [" << quantity << "]." << std::endl;
+				std::cout << std::endl << "'Circle' #: [" << idx + V_ONE<size_t> << "] of: [" << quantity << "]." << std::endl;
 				array_Circle[idx]->print();
 				Circle<double>::enter_a_pause("\nPress the ENTER key to continue...");
 
@@ -853,9 +927,9 @@ int main ()
 
 		/* All dynamically created instances of objects of type 'Circle' are purged. */
 		std::cout << std::endl << "Clearing 'Circle' objects..." << std::endl;
-		for (int idx {V_ZERO<int>}; idx < quantity; idx++)
+		for (std::size_t idx {V_ZERO<std::size_t>}; idx < quantity; idx++)
 			{
-				std::cout << "Deleting object 'Circle' #: [" << idx + V_ONE<int> << "] of: [" << quantity << "]." << std::endl;
+				std::cout << "Deleting object 'Circle' #: [" << idx + V_ONE<size_t> << "] of: [" << quantity << "]." << std::endl;
 
 				delete *(array_Circle + idx);
 				array_Circle[idx] = nullptr;
@@ -870,8 +944,9 @@ int main ()
 		Circle<double>::enter_a_pause("\nPress the ENTER key to continue...");
 
 		/* Final program termination messages. */
-		std::cout << CARRIAGE_RETURN<char> << "Done!" << CARRIAGE_RETURN<char>;
-		std::cout << "This program has ended." << CARRIAGE_RETURN<char>;
+		std::cout << std::endl << "Done!" << std::endl;
+		std::cout << "This program has ended." << std::endl;
+		Circle<double>::enter_a_pause("\nPress the ENTER key to continue...");
 
 		return EXIT_SUCCESS;
 	}
