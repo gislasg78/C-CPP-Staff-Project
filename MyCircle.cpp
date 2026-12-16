@@ -946,7 +946,7 @@ int main ()
 		/* Final program termination messages. */
 		std::cout << std::endl << "Done!" << std::endl;
 		std::cout << "This program has ended." << std::endl;
-		Circle<double>::enter_a_pause("\nPress the ENTER key to continue...");
+		Circle<double>::enter_a_pause("Press the ENTER key to continue...");
 
 		return EXIT_SUCCESS;
 	}
