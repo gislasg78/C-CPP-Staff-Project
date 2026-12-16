@@ -24,7 +24,7 @@ int main()
 	{
 		/* Preliminary Working Variables. */
 		char buffer[BUFSIZ] = {V_ZERO};
-		memset(buffer, V_ZERO, BUFSIZ);
+		memset(buffer, V_ZERO, sizeof(buffer));
 
 		/* Intermediate and auxiliary working variables. */
 		int int_chars = V_ZERO;
