@@ -64,7 +64,7 @@ class PiggyBank
 				}
 
 			const T& operator()() const
-				{return *ptr_coins;}
+				{return (ptr_coins) ? *ptr_coins : V_ZERO<T>;}
 
 			PiggyBank& operator=(const PiggyBank& _piggybank)
 				{
@@ -104,8 +104,8 @@ class PiggyBank
 					return *this;
 				}
 
-			const T& getCoins() const		{return (ptr_coins) ? *ptr_coins : V_ZERO<T>;}
-			const T* const& getPtrCoins() const	{return ptr_coins;}
+			const T& getCoins() const			{return (ptr_coins) ? *ptr_coins : V_ZERO<T>;}
+			const T* const& getPtrCoins() const		{return ptr_coins;}
 
 			void print() const
 				{
@@ -146,6 +146,11 @@ class PiggyBank
 					if (ptr_coins) *ptr_coins -= _coins;
 
 					return *this;
+				}
+
+			void swap(PiggyBank& _piggybank)
+				{
+					std::swap(ptr_coins, _piggybank.ptr_coins);
 				}
 
 			using value_type = T;
@@ -273,9 +278,26 @@ int main()
 		their_money_box.print();
 		enter_a_pause("Press the ENTER key to continue...");
 
+		std::cout << std::endl << "Swapping object values..." << std::endl;
+		our_money_box.print();
+		enter_a_pause("Press the ENTER key to continue...");
+		their_money_box.print();
+		enter_a_pause("Press the ENTER key to continue...");
+		our_money_box.swap(their_money_box);
+		our_money_box.print();
+		enter_a_pause("Press the ENTER key to continue...");
+		their_money_box.print();
+		enter_a_pause("Press the ENTER key to continue...");
+
 		std::cout << std::endl << "Address & Size." << std::endl;
-		std::cout << "> (" << their_money_box.getPtrCoins() << ")." << std::endl;
-		std::cout << "> [" << their_money_box.getCoins() << "]." << std::endl;
+		their_money_box.print();
+		enter_a_pause("Press the ENTER key to continue...");
+
+		std::cout << std::endl << "Address Testing values." << std::endl;
+		std::cout << "> (" << &their_money_box.getPtrCoins() << ")." << std::endl;
+		std::cout << "> [" << their_money_box.getPtrCoins() << "]." << std::endl;
+		std::cout << "> {" << *their_money_box.getPtrCoins() << "}." << std::endl;
+		std::cout << "> <" << their_money_box.getCoins() << ">." << std::endl;
 		enter_a_pause("Press the ENTER key to continue...");
 
 		std::cout << std::endl << "Done!" << std::endl;
