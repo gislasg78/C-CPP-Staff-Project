@@ -21,10 +21,10 @@ template <typename TX, typename TY>
 TX create_matrix_3D (const TX& n_matrix, TY*** &matrix, TX* &matrix_r, TX** &matrix_rxc);
 template <typename TX, typename TY>
 TX destroy_matrix_3D(const TX& n_matrix, TY*** &matrix, TX* &matrix_r, TX** &matrix_rxc);
-template <typename T>
-const T& getEntry(T *const &ptr_value);
 /* Function that pauses execution until a key is pressed to continue. */
-void getPause(const std::string& str_Message);
+void enter_a_pause(const std::string& str_Message);
+template <typename T>
+const T& enter_a_value(T *const &ptr_value);
 template <typename TX, typename TY>
 TX view_matrix_3D(const TX& n_matrix, const TY *const *const *const &matrix, const TX *const &matrix_r, const TX *const *const &matrix_rxc);
 
@@ -65,7 +65,7 @@ TX create_matrix_3D (const TX& n_matrix, TY*** &matrix, TX* &matrix_r, TX** &mat
 											{
 												std::cout << "For the matrix #: [" << m + V_ONE<TX> << "] of [" << n_matrix << "]." << std::endl;
 												std::cout << "How many lines will it generate for it? : ";
-												matrix_r[m] = getEntry<TX>(&matrix_r[m]);	//Number of matrices to store.
+												matrix_r[m] = enter_a_value<TX>(&matrix_r[m]);	//Number of matrices to store.
 
 												/* Dynamic memory is allocated for each matrix to know the number of rows it will have. */
 												if ((matrix[m] = new TY* [matrix_r[m]]()))	//Number of rows for each matrix.
@@ -76,7 +76,7 @@ TX create_matrix_3D (const TX& n_matrix, TY*** &matrix, TX* &matrix_r, TX** &mat
 																	{
 																		std::cout << "For the matrix #: [" << m + V_ONE<TX> << "] of [" << n_matrix << "], and its row #: [" << r + V_ONE<TX> << "] of [" << matrix_r[m] << "]." << std::endl;
 																		std::cout << "How many columns will it generate for it and its respective row? : ";
-																		matrix_rxc[m][r] = getEntry<TX>(&matrix_rxc[m][r]);	//Number of rows for each matrix created.
+																		matrix_rxc[m][r] = enter_a_value<TX>(&matrix_rxc[m][r]);	//Number of rows for each matrix created.
 
 																		/* Dynamic memory is allocated for each row of the matrix in concurrent turn to know the number of columns it will have. */
 																		if ((matrix[m][r] = new TY [matrix_rxc[m][r]]()))	//Number of columns per row of each matrix.
@@ -84,7 +84,7 @@ TX create_matrix_3D (const TX& n_matrix, TY*** &matrix, TX* &matrix_r, TX** &mat
 																				for (TX c {V_ZERO<TX>}; c < matrix_rxc[m][r]; c++)	//Cycle through each column of each row of each matrix.
 																					{
 																						std::cout << "Enter a value #: " << items++ << " for Matrix #: [" << m + V_ONE<TX> << "] of [" << n_matrix << "] -> (Row: [" << r + V_ONE<TX> << "] of [" << matrix_r[m] << "], Column: [" << c + V_ONE<TX> << "] of [" << matrix_rxc[m][r] << "]) : ";
-																						matrix[m][r][c] = getEntry<TY>(&matrix[m][r][c]);	//Value according to number of column per row of each matrix created.
+																						matrix[m][r][c] = enter_a_value<TY>(&matrix[m][r][c]);	//Value according to number of column per row of each matrix created.
 
 																						std::cout << "(Matrix: [" << m + V_ONE<TX> << "] of [" << n_matrix << "], Row: [" << r + V_ONE<TX> << "] of [" << matrix_r[m] << "], Column: [" << c + V_ONE<TX> << "] of [" << matrix_rxc[m][r] << "]) = [" << matrix[m][r][c] << "]." << std::endl;
 																					}
@@ -191,10 +191,22 @@ TX destroy_matrix_3D(const TX& n_matrix, TY*** &matrix, TX* &matrix_r, TX** &mat
 		return items;
 	}
 
+/* Function that pauses execution until a key is pressed to continue. */
+void enter_a_pause(const std::string& str_Message)
+	{
+		std::cout << str_Message;
+		std::cin.clear();
+		std::cin.get();
+		std::cin.clear();
+		std::cin.ignore(std::numeric_limits<std::streamsize>::max(), CARRIAGE_RETURN<char>);
+	}
+
 /* A function responsible for receiving an argument of type (void *) and the type of conversion—specified via an enumerated set—to be performed. */
 template <typename T>
-const T& getEntry(T *const &ptr_value)
+const T& enter_a_value(T *const &ptr_value)
 	{
+		static T t_storage {};
+
 		/* Verify that a valid and correct memory address is sent. */
 		if (ptr_value)
 			{
@@ -203,7 +215,7 @@ const T& getEntry(T *const &ptr_value)
 				/* Verify that the input received is correct and valid. */
 				if (std::getline(std::cin >> std::ws, str_value))
 					{
-						str_value.erase(std::remove_if(str_value.begin(), str_value.end(), ::isspace), str_value.end());
+						str_value.erase(std::remove_if(str_value.begin(), str_value.end(), [](const unsigned char& c){return std::isspace(c);}), str_value.end());
 						std::stringstream(str_value) >> *ptr_value;
 
 						std::cout << "+ Characters:\t\t[" << std::cin.gcount() << "]." << std::endl;
@@ -236,17 +248,7 @@ const T& getEntry(T *const &ptr_value)
 				throw std::runtime_error("The memory location must be valid and not a null pointer!");
 			}
 
-		return (ptr_value) ? *ptr_value : V_ZERO<T>;
-	}
-
-/* Function that pauses execution until a key is pressed to continue. */
-void getPause(const std::string& str_Message)
-	{
-		std::cout << str_Message;
-		std::cin.clear();
-		std::cin.get();
-		std::cin.clear();
-		std::cin.ignore(std::numeric_limits<std::streamsize>::max(), CARRIAGE_RETURN<char>);
+		return (ptr_value) ? *ptr_value : t_storage;
 	}
 
 /* This function displays the values ​​contained in the various dynamically created matrices. */
@@ -318,12 +320,9 @@ int main()
 		std::cout << "How many rectangular arrangements do you want to create? : ";
 
 		/* Specify the number of 3D matrices to be dynamically generated. */
-		try
-			{
-				n_matrix = getEntry<size_t>(&n_matrix);
-			}
+		try {n_matrix = enter_a_value<size_t>(&n_matrix);}
 		catch (const std::exception& e)
-			{std::cerr << std::endl << "Exception occurred: [" << e.what() << "]." << std::endl;}
+		{std::cerr << std::endl << "Exception occurred: [" << e.what() << "]." << std::endl;}
 
 		/* Function that dynamically creates and captures the three-dimensional matrix. */
 		try
@@ -331,7 +330,7 @@ int main()
 				if ((items = create_matrix_3D<std::size_t, int>(n_matrix, matrix, matrix_r, matrix_rxc)))
 					{
 						std::cout << std::endl << "[" << items << "] Items created." << std::endl;
-						getPause("Press the ENTER key to continue...");
+						enter_a_pause("Press the ENTER key to continue...");
 					}
 			}
 		catch (const std::exception& e)
@@ -343,7 +342,7 @@ int main()
 				if ((items = view_matrix_3D<std::size_t, int>(n_matrix, matrix, matrix_r, matrix_rxc)))
 					{
 						std::cout << std::endl << "[" << items << "] Items displayed." << std::endl;
-						getPause("Press the ENTER key to continue...");
+						enter_a_pause("Press the ENTER key to continue...");
 					}
 			}
 		catch (const std::exception& e)
@@ -354,8 +353,8 @@ int main()
 			{
 				if ((items = destroy_matrix_3D<std::size_t, int>(n_matrix, matrix, matrix_r, matrix_rxc)))
 					{
-						std::cout << std::endl << "[" << items << "] Items released." << std::endl;
-						getPause("Press the ENTER key to continue...");
+						std::cout << std::endl << "[" << items << "] lines released." << std::endl;
+						enter_a_pause("Press the ENTER key to continue...");
 					}
 			}
 		catch (const std::exception& e)
@@ -364,7 +363,7 @@ int main()
 		/* Program closure notice. */
 		std::cout << std::endl << "Done!" << std::endl;
 		std::cout << "This program has ended." << std::endl;
-		getPause("Press the ENTER key to continue...");
+		enter_a_pause("Press the ENTER key to continue...");
 
 		return EXIT_SUCCESS;
 	}
