@@ -459,7 +459,7 @@ int main()
 		/* Deallocation of the memory assigned to each auxiliary matrix and the dynamic three-dimensional matrix. */
 		if ((items = destroy_matrix_3D(n_matrix, &matrix, &matrix_r, &matrix_rxc)))
 			{
-				printf("[%zu] Items released.\n", items);
+				printf("[%zu] lines released.\n", items);
 				chr_key = *((char *) GetEntry("Press the ENTER key to continue...", &chr_key, enm_type_entry_char, enm_type_reset_YES));
 			}
 
