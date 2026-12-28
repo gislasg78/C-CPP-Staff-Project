@@ -3,6 +3,7 @@
 
 /* Standard Work Libraries. */
 #include <stdio.h>
+#include <string.h>
 
 /* Random number generator. */
 #define RANDOM_GENERATOR(s)		(((V_MULTIPLIER) * (s) + (V_INCREMENTER)) % (V_MODULUS))
@@ -37,6 +38,7 @@ enum enm_option_place
 		enm_option_place_change_random_seed = V_ONE,
 		enm_option_place_random_calculation,
 		enm_option_place_manual_entry,
+		enm_option_place_reset_board,
 		enm_option_place_view_current_board,
 		enm_option_place_view_general_info,
 		enm_option_place_exit_menu
@@ -81,7 +83,7 @@ const size_t chessboard_columns = sizeof(*chessboard) / sizeof(**chessboard);
 void *GetEntry(const char *const str_Message, void *const void_var_address, const enum enm_type_entry enm_type_data, const enum enm_type_reset enm_type_reset_OK);
 int GetRandomInterval(const int start, const int finish, int *const random_seed);
 double GetRandomNumber(int *const random_seed);
-size_t Menu(const char _chessboard[V_MAXIMUM_ROWS][V_MAXIMUM_COLUMNS], const size_t _chessboard_rows, const size_t _chessboard_columns);
+size_t Menu(char _chessboard[V_MAXIMUM_ROWS][V_MAXIMUM_COLUMNS], const size_t _chessboard_rows, const size_t _chessboard_columns);
 size_t PrintChessboard(const char _chessboard[V_MAXIMUM_ROWS][V_MAXIMUM_COLUMNS], const size_t _chessboard_rows, const size_t _chessboard_columns);
 size_t ResolveQueens(char _chessboard[V_MAXIMUM_ROWS][V_MAXIMUM_COLUMNS], const size_t _chessboard_rows, const size_t _chessboard_columns, const size_t rowQ, const size_t columnQ, size_t *const accumulated, size_t *const counter, size_t *const queens, size_t *const spins);
 
@@ -258,7 +260,7 @@ double GetRandomNumber(int *const random_seed)
 	}
 
 /* Function to set up a temporary menu for performing operations on the chessboard. */
-size_t Menu(const char _chessboard[V_MAXIMUM_ROWS][V_MAXIMUM_COLUMNS], const size_t _chessboard_rows, const size_t _chessboard_columns)
+size_t Menu(char _chessboard[V_MAXIMUM_ROWS][V_MAXIMUM_COLUMNS], const size_t _chessboard_rows, const size_t _chessboard_columns)
 	{
 		/* Preliminary intermediate working variables. */
 		char chr_key = NULL_CHARACTER, chr_pause = V_ZERO;
@@ -293,9 +295,10 @@ size_t Menu(const char _chessboard[V_MAXIMUM_ROWS][V_MAXIMUM_COLUMNS], const siz
 				printf("| [1]. Change the random seed.      |\n");
 				printf("| [2]. Place the 'queen' at random. |\n");
 				printf("| [3]. Provide her row and column.  |\n");
-				printf("| [4]. View current board.          |\n");
-				printf("| [5]. View general information.    |\n");
-				printf("| [6]. Exit from this menu.         |\n");
+				printf("| [4]. Reset board.                 |\n");
+				printf("| [5]. View current board.          |\n");
+				printf("| [6]. View general information.    |\n");
+				printf("| [7]. Exit from this menu.         |\n");
 				printf("+===|====+===|====+===|====+===|====+\n");
 
 				/* Obtain the option and convert it to the given numerator. */
@@ -332,6 +335,16 @@ size_t Menu(const char _chessboard[V_MAXIMUM_ROWS][V_MAXIMUM_COLUMNS], const siz
 							printf("\nPositions entered: (Row: [%zu], Column: [%zu]).\n", row, column);
 							break;
 
+						/* Reset dashboard to original default values. */
+						case enm_option_place_reset_board:
+							printf("\nRestoring the dashboard to 'normal space' values.\n");
+
+							accumulated = count = counter = queens = spins = V_ZERO;
+							memset(_chessboard, SPACE, total_number_of_cells);
+
+							puts("\nReset dashboard to original default values.");
+							break;
+
 						/* View the current board. */
 						case enm_option_place_view_current_board:
 							puts("\nView the current board.");
@@ -341,6 +354,13 @@ size_t Menu(const char _chessboard[V_MAXIMUM_ROWS][V_MAXIMUM_COLUMNS], const siz
 						/* See the general information available so far. */
 						case enm_option_place_view_general_info:
 							puts("\nView general information.");
+							printf("+ Accumulated:\t[%zu].\n", accumulated);
+							printf("+ Count:\t[%zu].\n", count);
+							printf("+ Counter:\t[%zu].\n", counter);
+							printf("+ Queens:\t[%zu].\n", queens);
+							printf("+ Spins:\t[%zu].\n", spins);
+
+							puts("\nView specific information.");
 							printf("+ Row:\t\t[%zu].\n", row);
 							printf("+ Column:\t[%zu].\n", column);
 
