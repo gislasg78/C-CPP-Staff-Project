@@ -49,6 +49,8 @@
 #include <algorithm>
 #include <functional>
 #include <iostream>
+#include <limits>
+#include <sstream>
 
 /* Work Constants. */
 template <typename T>
@@ -57,8 +59,6 @@ template <typename T>
 constexpr T V_CHAR_DIG_ZERO	{T('\x30')};
 
 /* C Standard Constants. */
-template <typename T>
-constexpr T V_MINUS_ONE		{T(-1)};
 template <typename T>
 constexpr T V_ONE		{T(1)};
 template <typename T>
@@ -69,6 +69,9 @@ template <typename T>
 constexpr T V_ZERO		{T(0)};
 
 /* Definition of function prototypes. */
+void enter_a_pause(const std::string& str_Message);	//Pause after sending a message.
+template <typename T>
+const T& enter_a_value(T *const &ptr_value);		//Obtain an input value that is as well-validated as possible.
 template <typename T>
 T getADigit(const T& digit_number);			//Obtain a single digit if the value obtained is greater than 4.
 template <typename T>
@@ -104,7 +107,7 @@ T sumOfDigits(const std::string& str_CardNumber);	//Add the digits of even and o
 int main()
 	{
 		/* Initial declaration of work variables. */
-		int int_result {V_ZERO<int>};
+		std::size_t szt_result {V_ZERO<size_t>};
 		std::string str_CardNumber {};
 
 		/* Function that returns a 'boolean' value to determine if the string of characters is purely numeric. */
@@ -122,40 +125,107 @@ int main()
 		std::cout << "Enter a valid credit card number  # : ";
 
 		/* Get the character string with the credit card number. */
-		std::getline(std::cin >> std::ws, str_CardNumber);
+		try {str_CardNumber = enter_a_value<std::string>(&str_CardNumber);}
+		catch (const std::exception& e)
+		{std::cerr << std::endl << "Exception occurred: [" << e.what() << "]." << std::endl;}
+
+		/* Pause after validating a message. */
+		enter_a_pause("Press the ENTER key to continue...");
 
 		/* Validate that it is not an empty string. */
 		if (str_CardNumber.empty())
-			std::cout << std::endl << "Enter a credit card number that has values. " << std::endl;
+			std::cerr << std::endl << "Enter a credit card number that has values!" << std::endl;
 		else
 			{
-				/* Eliminate any blank spaces in the card number. */
-				str_CardNumber.erase(std::remove_if(str_CardNumber.begin(), str_CardNumber.end(), ::isspace), str_CardNumber.end());
-
 				/* Validate that the character string is pure numeric. */
 				if (IsNumeric(str_CardNumber))
 					{
 						/* Call to function that adds the digits of even and odd positions of the credit card. */
-						int_result = sumOfDigits<int>(str_CardNumber);
+						szt_result = sumOfDigits<std::size_t>(str_CardNumber);
 
 						/* Result of the validation of the entered card number. */
-						std::cout << std::endl << "Credit Card Number validated      # : [" << str_CardNumber << "] = ";
+						std::cout << std::endl << "Results." << std::endl;
+						std::cout << "Credit Card Number validated      # : [" << str_CardNumber << "] = ";
 
 						/* If the remainder of dividing by ten the sum of digits of even and odd positions is zero, the card number is valid. */
-						if (int_result % V_TEN<int>)
+						if (szt_result % V_TEN<size_t>)
 							std::cout << "[is not valid]." << std::endl;
 						else
 							std::cout << "[is valid]." << std::endl;
+
+						/* Pause after validating a message. */
+						enter_a_pause("Press the ENTER key to continue...");
 					}
 				else
-					std::cout << std::endl << "The credit card number: [" << str_CardNumber << "] must be exclusively numeric." << std::endl;
+					std::cout << std::endl << "The credit card number: [" << str_CardNumber << "] must be exclusively numeric!" << std::endl;
 			}
 
 		/* Program termination messages. */
-		std::cout << CARRIAGE_RETURN<char> << "Done!" << CARRIAGE_RETURN<char>;
-		std::cout << "This program has ended." << CARRIAGE_RETURN<char>;
+		std::cout << std::endl << "Done!" << std::endl;
+		std::cout << "This program has ended." << std::endl;
+		enter_a_pause("Press the ENTER key to continue...");
 
 		return EXIT_SUCCESS;
+	}
+
+/* Function that pauses execution until a key is pressed to continue. */
+void enter_a_pause(const std::string& str_Message)
+	{
+		std::cout << str_Message;
+		std::cin.clear();
+		std::cin.get();
+		std::cin.clear();
+		std::cin.ignore(std::numeric_limits<std::streamsize>::max(), CARRIAGE_RETURN<char>);
+	}
+
+/* A function responsible for receiving an argument of type (void *) and the type of conversion—specified via an enumerated set—to be performed. */
+template <typename T>
+const T& enter_a_value(T *const &ptr_value)
+	{
+		static T t_storage {};
+
+		/* Verify that a valid and correct memory address is sent. */
+		if (ptr_value)
+			{
+				std::string str_value {std::string()};
+
+				/* Verify that the input received is correct and valid. */
+				if (std::getline(std::cin >> std::ws, str_value))
+					{
+						str_value.erase(std::remove_if(str_value.begin(), str_value.end(), [](const unsigned char& c){return std::isspace(c);}), str_value.end());
+						std::stringstream(str_value) >> *ptr_value;
+
+						std::cout << "+ Characters:\t\t[" << std::cin.gcount() << "]." << std::endl;
+						std::cout << "+ Value entered:\t[" << *ptr_value << "]. OK!" << std::endl << std::endl;
+					}
+				else
+					{
+						std::cerr << std::endl << std::endl << "Incorrect input information." << std::endl;
+
+						if (std::cin.eof())
+							std::cerr << "* EOF detected! *" << std::endl;
+
+						if (std::cin.fail())
+							std::cerr << "* Keyboard error detected! *" << std::endl;
+
+						char c{};
+						while (std::cin.get(c));
+
+						std::cin.clear();
+						std::cin.ignore(std::numeric_limits<std::streamsize>::max(), CARRIAGE_RETURN<char>);
+
+						std::cout << std::flush;
+						std::cerr << "> Throwing overflow exception..." << std::endl << std::endl;
+						throw std::overflow_error("The information coming from the keyboard input is overloaded!");
+					}
+			}
+		else
+			{
+				std::cerr << std::endl << "A valid memory address was not provided." << std::endl << std::endl;
+				throw std::runtime_error("The memory location must be valid and not a null pointer!");
+			}
+
+		return (ptr_value) ? *ptr_value : t_storage;
 	}
 
 /*****************************************************************
@@ -186,6 +256,9 @@ int main()
 template <typename T>
 T getADigit(const T& digit_number)
 	{
+		/* It is verified that the 'template' type provided is an integer. */
+		static_assert(std::is_integral<T>::value, "'getADigit' type 'T' function requires an integer type!");
+
 		return (digit_number % V_TEN<T> + (digit_number / V_TEN<T> % V_TEN<T>));
 	}
 
@@ -238,6 +311,9 @@ T getADigit(const T& digit_number)
 template <typename T>
 T sumOfDigits(const std::string& str_CardNumber)
 	{
+		/* It is verified that the 'template' type provided is arithmetic ('integer' or 'floating-point'). */
+		static_assert(std::is_integral<T>::value, "'sumOfDigits' type 'T' function requires an integer type!");
+
 		/* Preliminary declarations of variables. */
 		T CardNumber_Length = T(str_CardNumber.length());
 		T CardNumber_Size = (T) str_CardNumber.size();
@@ -263,13 +339,14 @@ T sumOfDigits(const std::string& str_CardNumber)
 		std::cout << "+===|====+====|====+====|====+====|" << std::endl;
 
 		/* Cycle to go through each digit of the credit or debit card number from right to left. */
-		for (T ind {V_ONE<T>}, idx = CardNumber_Size + V_MINUS_ONE<T>; ind <= CardNumber_Size && idx >= V_ZERO<T>; ind++, idx--)
+		for (T ind {V_ONE<T>}, idx = CardNumber_Size - V_ONE<T>; ind <= CardNumber_Size && idx >= V_ZERO<T>; ind++, idx--)
 			{
 				/* Digit-by-digit accounting messages. */
 				counting_items++; counting_pos_items++;
 				Current_Digit = static_cast<T>(str_CardNumber[idx]) - V_CHAR_DIG_ZERO<T>;
 
-				std::cout << "# [" << ind << "]\t{" << str_TypeOfNumber[ind % V_TWO<T>] << "}\t(" << Current_Digit << ")\t{"<< str_TypeOfNumber[Current_Digit % V_TWO<T>] << "}\t[" << idx + V_ONE<T> << "]." << std::endl;
+				/* Interspersed analysis-control messages. */
+				std::cout << "# [" << ind << "]\t{" << str_TypeOfNumber[ind & V_ONE<T>] << "}\t(" << Current_Digit << ")\t{"<< str_TypeOfNumber[Current_Digit % V_TWO<T>] << "}\t[" << idx + V_ONE<T> << "]." << std::endl;
 
 				/* Even and odd validation point. */
 				if (ind % V_TWO<T>)
@@ -283,11 +360,13 @@ T sumOfDigits(const std::string& str_CardNumber)
 						sumOfEvens += getADigit(Current_Digit * V_TWO<T>);
 					}
 
-				/* Count even and odd digits within the credit card number. */
-				if (Current_Digit % V_TWO<T>) counting_odds++; else counting_pairs++;
+				/* Count 'even' and 'odd' digits within the credit card number with a bitwise logical operation. */
+				if (Current_Digit & V_ONE<T>) counting_odds++; else counting_pairs++;
 			}
 
+		/* Step-by-step validation statistics performed. */
 		std::cout << "[" << counting_pos_items << "] Generated output results." << std::endl;
+		enter_a_pause("Press the ENTER key to continue...");
 
 		/* Result of the validation of the entered card number. */
 		sumTotal = sumOfOdds + sumOfEvens;
@@ -305,7 +384,7 @@ T sumOfDigits(const std::string& str_CardNumber)
 		std::cout << "| + Odds:\t[" << counting_pos_odds << "]\t(" << counting_odds << ")." << std::endl;
 		std::cout << "| + Pairs:\t[" << counting_pos_pairs << "]\t(" << counting_pairs << ")." << std::endl;
 		std::cout << "+---|----+----|----+----|----+----|" << std::endl;
-		std::cout << "+   Chain's General Information.  |" << std::endl;
+		std::cout << "+   Chain's General Information.  +" << std::endl;
 		std::cout << "+---|----+----|----+----|----+----|" << std::endl;
 		std::cout << "| * Length:\t[" << CardNumber_Length << "]." << std::endl;
 		std::cout << "| * Size:\t[" << CardNumber_Size << "]." << std::endl;
@@ -317,6 +396,7 @@ T sumOfDigits(const std::string& str_CardNumber)
 		std::cout << "+---|----+----|----+----|----+----|" << std::endl;
 		std::cout << "| > Total:\t[" << sumTotal << "]." << std::endl;
 		std::cout << "+===|====+====|====+====|====+====|" << std::endl;
+		enter_a_pause("Press the ENTER key to continue...");
 
 		/* Return the summed number of both odd and even digits. */
 		return sumTotal;
