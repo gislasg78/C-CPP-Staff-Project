@@ -351,7 +351,7 @@ int main()
 						szt_option = show_capture_menu();
 
 						/* An overflow due to data type wrapping is anticipated. */
-						szt_index = szt_option - V_ONE<std::size_t>;
+						szt_index = (szt_option - V_ONE<std::size_t>);
 
 						/* Correctly convert an 'enumerated class' to a 'long unsigned int (size_t)' type. */
 						cnv_myConverter = static_cast<Converter>(szt_index);
