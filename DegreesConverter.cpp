@@ -3,6 +3,7 @@
 
 /* C++ Standard work libraries. */
 #include <algorithm>
+#include <array>
 #include <climits>
 #include <functional>
 #include <iostream>
@@ -19,28 +20,32 @@ constexpr T V_MINUS_SIGN	{static_cast<T>('\x2d')};
 template <typename T>
 constexpr T V_PLUS_SIGN		{static_cast<T>('\x2b')};
 
-/* Working symbolic variables. */
+/* Symbolic constants representing dimensions. */
 template <typename T>
-constexpr T V_273_15		{static_cast<T>(273.15)};
+constexpr T CONVERSION_COUNT	{static_cast<T>(6)};
+template <typename T>
+constexpr T MENU_WIDTH		{static_cast<T>(31)};
+
+/* 'Base' coefficients for the conversion formulas. */
+template <typename T>
+constexpr T FAHRENHEIT_OFFSET	{static_cast<T>(32.0)};
+template <typename T>
+constexpr T FAHRENHEIT_SCALE	{static_cast<T>(1.8)};
+template <typename T>
+constexpr T KELVIN_OFFSET	{static_cast<T>(273.15)};
+
+/* Working symbolic variables. */
 template <typename T>
 constexpr T V_ELEVEN		{static_cast<T>(11)};
 template <typename T>
-constexpr T V_LENGTH_OPT_MENU	{static_cast<T>(31)};
-template <typename T>
 constexpr T V_ONE		{static_cast<T>(1)};
-template <typename T>
-constexpr T V_ONE_POINT_EIGHT	{static_cast<T>(1.8)};
-template <typename T>
-constexpr T V_SIX		{static_cast<T>(6)};
-template <typename T>
-constexpr T V_THIRTY_TWO	{static_cast<T>(32.0)};
 template <typename T>
 constexpr T V_TWO		{static_cast<T>(2)};
 template <typename T>
 constexpr T V_ZERO		{static_cast<T>(0)};
 
 /* Determine the type of conversion to be performed. */
-enum class Converter : size_t
+enum class Converter : std::size_t
 	{
 		Celsius_to_Fahrenheit,
 		Fahrenheit_to_Celsius,
@@ -49,7 +54,7 @@ enum class Converter : size_t
 		Fahrenheit_to_Kelvin,
 		Kelvin_to_Fahrenheit,
 		Exit_Converter
-	} cnv_myConverter;
+	} cnv_myConverter {Converter::Celsius_to_Fahrenheit};
 
 /* Inner structure with conversion display message pairs. */
 const struct strct_conversion_messages_pairs
@@ -57,7 +62,7 @@ const struct strct_conversion_messages_pairs
 		const char symbol_message_conversion;
 		const char message_conversion_message[V_ELEVEN<size_t>];
 	}
-	str_conversion_messages_pairs[V_SIX<size_t>][V_TWO<size_t>] =
+	str_conversion_messages_pairs[CONVERSION_COUNT<size_t>][V_TWO<size_t>] =
 	{
 		{{'\x2b', "Celsius"}, {'\x2a', "Fahrenheit"}},
 		{{'\x2b', "Fahrenheit"}, {'\x2a', "Celsius"}},
@@ -73,25 +78,25 @@ const std::size_t szt_columns_str_conversion_messages_pairs = sizeof(*str_conver
 
 /* Global array containing the conversion functions to be employed and used. */
 template <typename T>
-const std::function<T(T)> fn_array_conversion_source_to_target[V_SIX<size_t>]
+const std::array<std::function<T(T)>, CONVERSION_COUNT<size_t>> fn_array_conversion_source_to_target
 	{
 		/* Anonymous Delta function to convert from 'Celsius' degrees to 'Fahrenheit'. (fn_celsius_to_fahrenheit). */
-		[](const T& t_num_degrees) -> T {return ((V_ONE_POINT_EIGHT<T> * t_num_degrees) + V_THIRTY_TWO<T>);},
+		[](const T& t_num_degrees) -> T {return ((FAHRENHEIT_SCALE<T> * t_num_degrees) + FAHRENHEIT_OFFSET<T>);},
 
 		/* Anonymous Delta function to convert from 'Fahrenheit' degrees to 'Celsius'. (fn_fahrenheit_to_celsius). */
-		[](const T& t_num_degrees) -> T {return ((t_num_degrees - V_THIRTY_TWO<T>) / V_ONE_POINT_EIGHT<T>);},
+		[](const T& t_num_degrees) -> T {return ((t_num_degrees - FAHRENHEIT_OFFSET<T>) / FAHRENHEIT_SCALE<T>);},
 
 		/* Anonymous Delta function to convert from 'Celsius' degrees to 'Kelvin'. (fn_celsius_to_kelvin). */
-		[](const T& t_num_degrees) -> T {return (t_num_degrees + V_273_15<T>);},
+		[](const T& t_num_degrees) -> T {return (t_num_degrees + KELVIN_OFFSET<T>);},
 
 		/* Anonymous Delta function to convert from 'Kelvin' degrees to 'Celsius'. (fn_kelvin_to_celsius). */
-		[](const T& t_num_degrees) -> T {return (t_num_degrees - V_273_15<T>);},
+		[](const T& t_num_degrees) -> T {return (t_num_degrees - KELVIN_OFFSET<T>);},
 
 		/* Anonymous function to convert from 'Fahrenheit' degrees to 'Kelvin'. (fn_fahrenheit_to_kelvin). */
-		[](const T& t_num_degrees) -> T {return (((t_num_degrees - V_THIRTY_TWO<T>) / V_ONE_POINT_EIGHT<T>) + V_273_15<T>);},
+		[](const T& t_num_degrees) -> T {return (((t_num_degrees - FAHRENHEIT_OFFSET<T>) / FAHRENHEIT_SCALE<T>) + KELVIN_OFFSET<T>);},
 
 		/* Anonymous function to convert from 'Kelvin' degrees to 'Fahrenheit'. (fn_kelvin_to_fahrenheit). */
-		[](const T& t_num_degrees) -> T {return ((t_num_degrees - V_273_15<T>) * V_ONE_POINT_EIGHT<T>) + V_THIRTY_TWO<T>;}
+		[](const T& t_num_degrees) -> T {return ((t_num_degrees - KELVIN_OFFSET<T>) * FAHRENHEIT_SCALE<T>) + FAHRENHEIT_OFFSET<T>;}
 	};
 
 /* Early prototypes of 'template'-like functions. */
@@ -171,16 +176,30 @@ const T& enter_a_value(const std::string& str_Message, T *const &ptr_value)
 							std::cout << std::endl << "There are invalid alphanumeric characters!" << std::endl;
 
 						/* Convert the string to a valid and workable value. */
+						std::istringstream is_stream (str_value);
+						T t_value {};
+
+						if (!(is_stream >> t_value))
+							std::cerr << std::endl << "Invalid numeric input!" << std::endl;
+
+						is_stream >> std::ws;
+						if (!is_stream.eof())
+							std::cerr << std::endl << "Invalid numeric input!" << std::endl;
+
 						std::stringstream(str_value) >> *ptr_value;
 
+						if (t_value == *ptr_value)
+							std::cout << std::endl << "The entry is correct and equivalent!" << std::endl;
+
 						/* Displays the value obtained at the end of the conversion. */
-						std::cout << "+ Characters:\t\t[" << std::cin.gcount() << "]." << std::endl;
-						std::cout << "+ Value entered:\t[" << *ptr_value << "]. OK!" << std::endl << std::endl;
+						std::cout << "+ Characters:\t\t[" << str_value.length() << "]." << std::endl;
+						std::cout << "+ Value entered:\t[" << *ptr_value << "] : [" << t_value << "]. OK!" << std::endl << std::endl;
 					}
 				else
 					{
 						/* The information entered via the keyboard is erroneous or incorrect. */
 						std::cerr << std::endl << std::endl << "Incorrect input information." << std::endl;
+						std::cerr << "+ Characters: [" << std::cin.gcount() << "]." << std::endl;
 
 						/* Validate keyboard flags. */
 						if (std::cin.eof())
@@ -206,14 +225,14 @@ const T& enter_a_value(const std::string& str_Message, T *const &ptr_value)
 
 						/* Raising of special pleas. */
 						std::cout << std::flush;
-						std::cerr << std::endl << "> Throwing overflow exception..." << std::endl << std::endl;
+						std::cerr << std::endl << "> Throwing overflow exception..." << std::endl;
 						throw std::overflow_error("The information coming from the keyboard input is overloaded!");
 					}
 			}
 		else
 			{
 				/* Validation for cases where no usable memory address is provided. */
-				std::cerr << std::endl << "A valid memory address was not provided." << std::endl << std::endl;
+				std::cerr << std::endl << "A valid memory address was not provided." << std::endl;
 				throw std::runtime_error("The memory location must be valid and not a null pointer!");
 			}
 
@@ -227,6 +246,9 @@ const auto& getCalculations(const Converter& cnv_Conv, const std::function<T(T)>
 	{
 		/* Verify and enforce that only integer or floating-point types are instantiated. */
 		static_assert(std::is_arithmetic<T>::value, "'getCalculations' type 'T' function requires an arithmetic type!");
+
+		/* Preliminary Working Variables. */
+		static T t_storage {};
 
 		/* Valid memory addresses. */
 		if (t_degrees && t_result)
@@ -269,7 +291,7 @@ const auto& getCalculations(const Converter& cnv_Conv, const std::function<T(T)>
 		std::cout << std::endl;
 
 		/* Determine the type of conversion to be performed. */
-		return *t_result;
+		return (t_result) ? *t_result : t_storage;
 	}
 
 /* Function that builds each detail line of the options menu, step by step. */
@@ -286,7 +308,11 @@ std::string make_menu_detail(const std::string& str_Index, const std::string& st
 		str_Message.append("\x20to\x20");
 		str_Message.append(str_Target);
 		str_Message.append("\x2e");
-		str_Message.append(V_LENGTH_OPT_MENU<size_t> - str_Message.length(), '\x20');
+
+		/* Clearly validate the length of the constructed string and ensure that its limit is not exceeded. */
+		if (str_Message.length() < MENU_WIDTH<std::size_t>)
+			str_Message.append(MENU_WIDTH<size_t> - str_Message.length(), '\x20');
+
 		str_Message.append("\x7c");
 
 		/* It returns a character string constructed specifically for the options menu. */
@@ -350,7 +376,7 @@ int main()
 						/* Conversion from 'unsigned long integer' to 'enumerated class' type. */
 						szt_option = show_capture_menu();
 
-						/* An overflow due to data type wrapping is anticipated. */
+						/* Unsigned arithmetic wraps modulo 2^N when the option is zero. */
 						szt_index = (szt_option - V_ONE<std::size_t>);
 
 						/* Correctly convert an 'enumerated class' to a 'long unsigned int (size_t)' type. */
