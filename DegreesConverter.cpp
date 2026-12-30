@@ -1,5 +1,5 @@
-/* This program converts from degrees Celsius to degrees Fahrenheit and Kelvin and vice versa
-   combinations. */
+/* This program converts from degrees 'Celsius' to degrees
+   'Fahrenheit' and 'Kelvin' and vice versa combinations. */
 
 /* C++ Standard work libraries. */
 #include <algorithm>
@@ -100,6 +100,7 @@ template <typename T>
 const T& enter_a_value(const std::string& str_Message, T *const &ptr_value);
 template <typename T>
 const auto& getCalculations(const Converter& cnv_Conv, const std::function<T(T)>& fn_MyFunction, const T *const &t_degrees, T *const &t_result);
+std::string make_menu_detail(const std::string& str_Index, const std::string& str_Source, const std::string& str_Target);
 std::size_t show_capture_menu();
 
 /* Function to take breaks when strictly necessary. */
@@ -271,6 +272,27 @@ const auto& getCalculations(const Converter& cnv_Conv, const std::function<T(T)>
 		return *t_result;
 	}
 
+/* Function that builds each detail line of the options menu, step by step. */
+std::string make_menu_detail(const std::string& str_Index, const std::string& str_Source, const std::string& str_Target)
+	{
+		/* Preliminary Working Variables. */
+		std::string str_Message {std::string()};
+
+		/* Step-by-step construction of the character string for each menu option. */
+		str_Message.append("\x7c\x20\x5b");
+		str_Message.append(str_Index);
+		str_Message.append("\x5d\x2e\x20");
+		str_Message.append(str_Source);
+		str_Message.append("\x20to\x20");
+		str_Message.append(str_Target);
+		str_Message.append("\x2e");
+		str_Message.append(V_LENGTH_OPT_MENU<size_t> - str_Message.length(), '\x20');
+		str_Message.append("\x7c");
+
+		/* It returns a character string constructed specifically for the options menu. */
+		return str_Message;
+	}
+
 /* Function that builds the on-screen menu for conversion options. */
 std::size_t show_capture_menu()
 	{
@@ -286,24 +308,13 @@ std::size_t show_capture_menu()
 		/* Automatically build the menu based on the loaded options. */
 		for (std::size_t szt_idx {V_ZERO<size_t>}; szt_idx < szt_rows_str_conversion_messages_pairs; szt_idx++)
 			{
-				/* Preliminary Working Variables. */
-				std::string str_Message {std::string()};
-
 				/* Fixed string-value constants to be concatenated. */
-				const std::string str_Index  {std::to_string((szt_counter++) + V_ONE<size_t>)};
-				const std::string str_Source {str_conversion_messages_pairs[szt_idx][V_ZERO<size_t>].message_conversion_message};
-				const std::string str_Target {str_conversion_messages_pairs[szt_idx][V_ONE<size_t>].message_conversion_message};
+				const std::string&& str_Index  {std::to_string((szt_counter++) + V_ONE<size_t>)};
+				const std::string&  str_Source {str_conversion_messages_pairs[szt_idx][V_ZERO<size_t>].message_conversion_message};
+				const std::string&  str_Target {str_conversion_messages_pairs[szt_idx][V_ONE<size_t>].message_conversion_message};
 
-				/* Step-by-step construction of the character string for each menu option. */
-				str_Message.append("\x7c\x20\x5b");
-				str_Message.append(str_Index);
-				str_Message.append("\x5d\x2e\x20");
-				str_Message.append(str_Source);
-				str_Message.append("\x20to\x20");
-				str_Message.append(str_Target);
-				str_Message.append("\x2e");
-				str_Message.append(V_LENGTH_OPT_MENU<size_t> - str_Message.length(), '\x20');
-				str_Message.append("\x7c");
+				/* Build each detail line of the options menu, step by step. */
+				const std::string&& str_Message {make_menu_detail(str_Index, str_Source, str_Target)};
 
 				/* Cast the correctly constructed chain using the menu options. */
 				std::cout << str_Message << std::endl;
