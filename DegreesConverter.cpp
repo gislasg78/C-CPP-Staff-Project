@@ -160,8 +160,8 @@ const T& enter_a_value(const std::string& str_Message, T *const &ptr_value)
 					};
 
 				/* Display the message that accompanies the keyboard-triggered capture effect. */
-				std::cout << str_Message << std::flush;
 				std::string str_value {std::string()};	//Create a capture pop-up variable.
+				std::cout << str_Message << std::flush;
 
 				/* Verify that the input received is correct and valid. */
 				if (std::getline(std::cin >> std::ws, str_value))
@@ -173,11 +173,14 @@ const T& enter_a_value(const std::string& str_Message, T *const &ptr_value)
 						if (IsNumeric(str_value))
 							std::cout << std::endl << "There is a valid numeric value." << std::endl;
 						else
-							std::cout << std::endl << "There are invalid alphanumeric characters!" << std::endl;
+							{
+								std::cerr << std::endl << "There are invalid alphanumeric characters!" << std::endl;
+								throw std::invalid_argument("There are an invalid and incorrect number!");
+							}
 
 						/* Convert the string to a valid and workable value. */
-						std::istringstream is_stream (str_value);
 						T t_value {};
+						std::istringstream is_stream (str_value);
 
 						if (!(is_stream >> t_value))
 							std::cerr << std::endl << "Invalid numeric input!" << std::endl;
@@ -186,14 +189,15 @@ const T& enter_a_value(const std::string& str_Message, T *const &ptr_value)
 						if (!is_stream.eof())
 							std::cerr << std::endl << "Invalid numeric input!" << std::endl;
 
+						/* Extraction of the input value as a character string. */
 						std::stringstream(str_value) >> *ptr_value;
 
 						if (t_value == *ptr_value)
 							std::cout << std::endl << "The entry is correct and equivalent!" << std::endl;
 
 						/* Displays the value obtained at the end of the conversion. */
-						std::cout << "+ Characters:\t\t[" << str_value.length() << "]." << std::endl;
-						std::cout << "+ Value entered:\t[" << *ptr_value << "] : [" << t_value << "]. OK!" << std::endl << std::endl;
+						std::cout << "+ Characters:\t\t[" << str_value.length() << "] : [" << str_value.size() << "]." << std::endl;
+						std::cout << "+ Value entered:\t[" << t_value << "] : [" << *ptr_value << "]. OK!" << std::endl << std::endl;
 					}
 				else
 					{
@@ -220,6 +224,7 @@ const T& enter_a_value(const std::string& str_Message, T *const &ptr_value)
 								std::cin.clear();
 							}
 
+						/* Clearing and flushing the input buffer. */
 						std::cin.clear();
 						std::cin.ignore(std::numeric_limits<std::streamsize>::max(), CARRIAGE_RETURN<char>);
 
@@ -397,7 +402,7 @@ int main()
 
 						/* Step-by-step construction of the character string for input message. */
 						str_Message.append(str_Degrees);
-						str_Message.append("\x27 degrees:\x20");
+						str_Message.append("\x27 degrees\x3a\x20");
 
 						/* Validate whether the input is correct and, therefore, capable of being calculated. */
 						try
